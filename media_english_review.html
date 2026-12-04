@@ -20,6 +20,7 @@
       --bg-surface: oklch(1.000 0.000 0);
       --bg-subtle: oklch(0.966 0.003 248);
       --bg-hover: oklch(0.985 0.002 248);
+      --bg-overlay: oklch(0.000 0.000 0 / 0.56);
       --border-hairline: oklch(0.930 0.005 248);
       --border-strong: oklch(0.874 0.009 248);
 
@@ -46,6 +47,7 @@
 
       --press-overlay: oklch(0.000 0.000 0 / 0.26);
       --shadow-1: 0 1px 2px oklch(0.155 0.060 261 / 0.04), 0 1px 1px oklch(0.155 0.060 261 / 0.04);
+      --shadow-3: 0 12px 32px oklch(0.155 0.060 261 / 0.10), 0 2px 6px oklch(0.155 0.060 261 / 0.06);
       --shadow-toast: 0 8px 24px oklch(0.155 0.060 261 / 0.16);
 
       --dur-fast: 120ms;
@@ -59,6 +61,7 @@
       --bg-surface: oklch(0.247 0.013 285);
       --bg-subtle: oklch(0.297 0.016 285);
       --bg-hover: oklch(0.297 0.016 285);
+      --bg-overlay: oklch(0.000 0.000 0 / 0.64);
       --border-hairline: oklch(0.361 0.019 285);
       --border-strong: oklch(0.425 0.020 286);
 
@@ -85,6 +88,7 @@
 
       --press-overlay: oklch(1.000 0.000 0 / 0.16);
       --shadow-1: 0 1px 2px oklch(0.000 0.000 0 / 0.25);
+      --shadow-3: 0 12px 32px oklch(0.000 0.000 0 / 0.45);
       --shadow-toast: 0 8px 24px oklch(0.000 0.000 0 / 0.40);
     }
 
@@ -136,7 +140,7 @@
     }
     .btn-ghost {
       background-color: transparent;
-      color: var(--accent-primary);
+      color: var(--accent-primary-text);
     }
     .btn-ghost:hover {
       background-color: var(--accent-primary-weak);
@@ -183,9 +187,33 @@
       50% { transform: scale(1.14); opacity: 0.25; }
       100% { transform: scale(0.96); opacity: 0.65; }
     }
+
+    /* 3-dot loader */
+    .dot-loader {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-loader span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--accent-primary);
+      animation: dot-pulse 1.1s var(--ease-default) infinite;
+    }
+    .dot-loader span:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+    .dot-loader span:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+    @keyframes dot-pulse {
+      0%, 80%, 100% { opacity: 0.28; transform: scale(0.88); }
+      40% { opacity: 1; transform: scale(1); }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-[var(--accent-primary-weak)] selection:text-[var(--accent-primary)]">
+<body class="min-h-screen flex flex-col selection:bg-[var(--accent-primary-weak)] selection:text-[var(--accent-primary-text)]">
 
   <!-- Top Header Navigation -->
   <header class="sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
@@ -197,15 +225,19 @@
         <div>
           <h1 class="text-[17px] sm:text-[18px] font-bold text-[var(--ink-primary)] tracking-[-0.02em] flex items-center gap-2">
             영어 표현 스튜디오
-            <span id="header-total-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary)] tabular-nums">169문장</span>
+            <span id="header-total-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] tabular-nums">0문장</span>
           </h1>
-          <p class="text-[13px] text-[var(--ink-secondary)]">미디어 · 여행 · 문화 차이 · 디지털 습관 · 스몰토크 · 취미 · 생산성 · 회의 핵심 문장을 연습해요</p>
+          <p id="header-subtitle" class="text-[13px] text-[var(--ink-secondary)]">Google Sheets와 연동해 영어 핵심 문장을 연습해요</p>
         </div>
       </div>
 
-      <!-- Segmented Control Navigation Tabs -->
+      <!-- Segmented Control Navigation Tabs (Flashcard first) -->
       <nav class="flex items-center bg-[var(--bg-subtle)] p-1 rounded-[14px] text-[13px] font-semibold">
-        <button id="nav-typing" class="nav-tab px-3 py-1.5 rounded-[10px] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-1)] transition-all duration-200 flex items-center gap-1.5">
+        <button id="nav-flashcard" class="nav-tab px-3 py-1.5 rounded-[10px] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-1)] transition-all duration-200 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>플래시카드</span>
+        </button>
+        <button id="nav-typing" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
           <span>타이핑 연습</span>
         </button>
@@ -213,13 +245,14 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
           <span>음성 스피킹</span>
         </button>
-        <button id="nav-flashcard" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>플래시카드</span>
-        </button>
         <button id="nav-list" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
           <span>전체 목록</span>
+        </button>
+        <button id="nav-connect" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <span>시트 연동</span>
+          <span id="nav-connect-dot" class="w-2 h-2 rounded-full bg-[var(--ink-disabled)]"></span>
         </button>
       </nav>
     </div>
@@ -230,37 +263,25 @@
 
     <!-- Category Filter & Stats Banner -->
     <section class="surface-card flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[20px]">
-      <!-- Category Chips (34px full pill) -->
+      <!-- Category Chips (Rendered dynamically from loaded Google Sheets data) -->
       <div class="flex flex-wrap items-center gap-1.5" id="category-filter-bar">
-        <button data-cat="all" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--chip-active-bg)] text-[var(--chip-active-text)] transition-colors duration-200">전체 (169)</button>
-        <button data-cat="Streaming" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">스트리밍 (3)</button>
-        <button data-cat="Reboots" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">리부트 (8)</button>
-        <button data-cat="Dubbing" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">더빙 (7)</button>
-        <button data-cat="Subtitles" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">자막 (3)</button>
-        <button data-cat="Binge-watching" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">몰아보기 (5)</button>
-        <button data-cat="Travel" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">여행 (48)</button>
-        <button data-cat="Culture" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">문화 차이 (11)</button>
-        <button data-cat="Digital" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">디지털 습관 (18)</button>
-        <button data-cat="Social" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">관계 · 스몰토크 (29)</button>
-        <button data-cat="Hobbies" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">취미 · 일상 (11)</button>
-        <button data-cat="Productivity" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">생산성 · 집중 (20)</button>
-        <button data-cat="Business" class="cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200">회의 · 의견 (6)</button>
+        <span class="text-[13px] text-[var(--ink-tertiary)] px-1">불러온 카테고리가 여기에 표시돼요</span>
       </div>
 
       <!-- Quick Stats & Settings -->
-      <div class="flex items-center gap-3 text-[13px] text-[var(--ink-secondary)] tabular-nums">
+      <div class="flex flex-wrap items-center gap-2.5 text-[13px] text-[var(--ink-secondary)] tabular-nums">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-[var(--accent-success)]"></span>
           <span>정답률 <strong id="stat-accuracy" class="text-[var(--ink-primary)] font-bold">0%</strong></span>
         </div>
         <div class="h-3.5 w-px bg-[var(--border-hairline)]"></div>
         <div>
-          <span>완료 <strong id="stat-completed" class="text-[var(--ink-primary)] font-bold">0</strong> / <span id="stat-total">169</span></span>
+          <span>완료 <strong id="stat-completed" class="text-[var(--ink-primary)] font-bold">0</strong> / <span id="stat-total">0</span></span>
         </div>
         <div class="h-3.5 w-px bg-[var(--border-hairline)]"></div>
         <!-- Global Shuffle toggle -->
         <button id="global-shuffle-toggle" class="btn-press h-8 px-2.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] hover:bg-[var(--border-hairline)] flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink-secondary)]" title="셔플 모드 켜기/끄기">
-          <svg class="w-3.5 h-3.5 text-[var(--accent-primary)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <svg class="w-3.5 h-3.5 text-[var(--accent-primary-text)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
           <span>셔플 <strong id="global-shuffle-val" class="text-[var(--ink-primary)]">OFF</strong></span>
         </button>
         <!-- TTS speed toggle -->
@@ -273,14 +294,136 @@
           <svg id="theme-icon-sun" class="w-3.5 h-3.5 hidden text-[var(--accent-star)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <span id="theme-toggle-label" class="text-[var(--ink-primary)]">다크</span>
         </button>
+        <!-- Google Sheets Sync / Add / Settings -->
+        <button id="btn-sync-sheets" class="btn-press h-8 px-2.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] hover:bg-[var(--border-hairline)] text-[12px] font-semibold text-[var(--ink-primary)] flex items-center gap-1.5" title="Google Sheets에서 최신 문장 동기화">
+          <svg id="sync-icon" class="w-3.5 h-3.5 text-[var(--accent-primary-text)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>동기화</span>
+        </button>
+        <button id="btn-open-add-modal" class="btn-press h-8 px-2.5 rounded-[10px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] hover:opacity-90 text-[12px] font-semibold flex items-center gap-1" title="Google Sheets에 새 문장 추가">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>문장 추가</span>
+        </button>
       </div>
     </section>
 
-    <!-- VIEW 1: TYPING & PRACTICE VIEW -->
-    <div id="view-typing" class="view-panel space-y-4">
+    <!-- DATA LOADING / SETUP / ERROR PANEL -->
+    <div id="data-state-panel" class="hidden surface-card rounded-[24px] p-8 sm:p-10 text-center space-y-4">
+      <div id="state-loading" class="hidden space-y-3 py-4">
+        <div class="dot-loader mx-auto"><span></span><span></span><span></span></div>
+        <h2 class="text-[18px] font-bold text-[var(--ink-primary)]">Google Sheets에서 문장을 불러오고 있어요</h2>
+        <p class="text-[14px] text-[var(--ink-secondary)]">잠시만 기다려 주세요</p>
+      </div>
+
+      <div id="state-setup" class="hidden max-w-md mx-auto space-y-4 py-2">
+        <div class="w-12 h-12 rounded-[16px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-[19px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">Google Sheets 연동을 설정해 주세요</h2>
+          <p class="text-[14px] text-[var(--ink-secondary)]">배포한 Apps Script 웹 앱 URL을 연결하면 문장을 불러와 플래시카드로 바로 학습할 수 있어요.</p>
+        </div>
+        <button id="btn-state-open-settings" class="btn-press btn-primary h-12 px-6 rounded-[14px] text-[15px] font-bold inline-flex items-center justify-center">
+          연동 설정 열기
+        </button>
+      </div>
+
+      <div id="state-error" class="hidden max-w-md mx-auto space-y-4 py-2">
+        <div class="w-12 h-12 rounded-[16px] bg-[var(--accent-danger-weak)] text-[var(--accent-danger)] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-[18px] font-bold text-[var(--ink-primary)]">문장을 불러오지 못했어요</h2>
+          <p id="state-error-detail" class="text-[14px] text-[var(--ink-secondary)]">네트워크 또는 Apps Script 주소를 확인한 뒤 다시 시도해 주세요.</p>
+        </div>
+        <div class="flex items-center justify-center gap-2.5">
+          <button id="btn-state-settings" class="btn-press btn-secondary h-11 px-4 rounded-[12px] text-[14px] font-semibold">
+            연동 설정
+          </button>
+          <button id="btn-state-retry" class="btn-press btn-primary h-11 px-5 rounded-[12px] text-[14px] font-bold">
+            다시 시도하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1 (DEFAULT): FLASHCARD VIEW -->
+    <div id="view-flashcard" class="view-panel space-y-4">
+      <div class="text-center mb-2">
+        <p class="text-[13px] text-[var(--ink-secondary)]">카드를 누르면 우리말과 영어 원문이 앞뒤로 바뀌어요</p>
+      </div>
+
+      <div class="flex justify-center">
+        <div id="fc-container" class="flip-card w-full max-w-xl h-80 sm:h-96 cursor-pointer select-none">
+          <div class="flip-card-inner relative w-full h-full rounded-[24px]">
+            <!-- Front: Korean -->
+            <div class="flip-card-front surface-card absolute inset-0 rounded-[24px] p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fc-cat-badge" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]">
+                  대기 중
+                </span>
+                <span class="text-[12px] text-[var(--ink-tertiary)] font-medium">앞면 · 우리말</span>
+              </div>
+
+              <div class="my-auto text-center">
+                <h3 id="fc-korean-text" class="text-[24px] sm:text-[28px] font-bold text-[var(--ink-primary)] leading-[1.35] tracking-[-0.02em]">
+                  문장을 불러오는 중이에요
+                </h3>
+                <p class="text-[13px] text-[var(--ink-tertiary)] mt-4">카드를 눌러 영어 정답을 확인해요</p>
+              </div>
+
+              <div class="text-[12px] text-[var(--ink-disabled)] text-center">
+                눌러서 뒤집기
+              </div>
+            </div>
+
+            <!-- Back: English -->
+            <div class="flip-card-back absolute inset-0 bg-[var(--bg-surface)] border border-[var(--accent-primary)] rounded-[24px] p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-success-weak)] text-[var(--accent-success)]">
+                  뒷면 · 영어 원문
+                </span>
+                <button id="btn-fc-audio" class="btn-press w-10 h-10 rounded-[12px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] flex items-center justify-center" title="발음 듣기">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+              </div>
+
+              <div class="my-auto text-center space-y-3">
+                <h3 id="fc-english-text" class="text-[20px] sm:text-[24px] font-bold text-[var(--ink-primary)] leading-[1.35] tracking-[-0.015em]"></h3>
+                <div id="fc-keyvocab-list" class="flex flex-wrap justify-center gap-1.5 pt-2"></div>
+              </div>
+
+              <div class="text-[12px] text-[var(--accent-primary-text)] text-center font-medium">
+                다시 누르면 우리말로 돌아가요
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-4">
+        <button id="btn-fc-prev" class="btn-press btn-secondary h-10 px-4 rounded-[12px] text-[13px] font-semibold flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>이전</span>
+        </button>
+        <span id="fc-counter" class="text-[13px] text-[var(--ink-secondary)] font-semibold px-2 tabular-nums">0 / 0</span>
+        <button id="btn-fc-shuffle" class="btn-press btn-secondary h-10 px-3.5 rounded-[12px] text-[13px] font-semibold flex items-center gap-1.5" title="카드 순서 무작위 섞기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span>셔플</span>
+        </button>
+        <button id="btn-fc-next" class="btn-press btn-primary h-10 px-5 rounded-[12px] text-[13px] font-bold flex items-center gap-1">
+          <span>다음</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- VIEW 2: TYPING & PRACTICE VIEW -->
+    <div id="view-typing" class="view-panel hidden space-y-4">
       <!-- Progress Bar -->
       <div class="w-full bg-[var(--border-hairline)] rounded-full h-1.5 overflow-hidden">
-        <div id="quiz-progress-bar" class="bg-[var(--accent-primary)] h-1.5 rounded-full transition-all duration-300" style="width: 7%;"></div>
+        <div id="quiz-progress-bar" class="bg-[var(--accent-primary)] h-1.5 rounded-full transition-all duration-300" style="width: 0%;"></div>
       </div>
 
       <!-- Question Card -->
@@ -289,11 +432,11 @@
         <!-- Card Header Meta -->
         <div class="flex items-center justify-between mb-5">
           <div class="flex items-center gap-2">
-            <span id="current-badge-cat" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary)]">
-              스트리밍
+            <span id="current-badge-cat" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]">
+              대기 중
             </span>
             <span id="current-index-label" class="text-[13px] text-[var(--ink-tertiary)] font-medium tabular-nums">
-              문장 1 / 169
+              문장 0 / 0
             </span>
           </div>
 
@@ -301,7 +444,7 @@
             <button id="btn-toggle-bookmark" class="btn-press w-10 h-10 rounded-[12px] bg-[var(--bg-subtle)] text-[var(--ink-tertiary)] hover:text-[var(--ink-primary)] flex items-center justify-center" title="중요 문장 북마크">
               <svg id="star-icon" class="w-5 h-5 fill-none stroke-current" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
             </button>
-            <button id="btn-play-tts" class="btn-press h-10 px-3.5 rounded-[12px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary)] hover:opacity-90 flex items-center gap-1.5 text-[13px] font-semibold" title="정답 영어 발음 듣기">
+            <button id="btn-play-tts" class="btn-press h-10 px-3.5 rounded-[12px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] hover:opacity-90 flex items-center gap-1.5 text-[13px] font-semibold" title="정답 영어 발음 듣기">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
               <span>발음 듣기</span>
             </button>
@@ -312,7 +455,7 @@
         <div class="mb-6">
           <p class="text-[12px] text-[var(--ink-tertiary)] font-medium mb-1.5">제시된 우리말 문장</p>
           <h2 id="korean-prompt-text" class="text-[22px] sm:text-[26px] font-bold text-[var(--ink-primary)] leading-[1.35] tracking-[-0.02em]">
-            스트리밍은 양날의 검이야.
+            문장을 불러오는 중이에요
           </h2>
         </div>
 
@@ -397,7 +540,7 @@
 
           <!-- Key Expression & Study Notes -->
           <div class="p-4 rounded-[16px] bg-[var(--accent-primary-weak)] space-y-2">
-            <h5 class="text-[12px] font-bold text-[var(--accent-primary)]">
+            <h5 class="text-[12px] font-bold text-[var(--accent-primary-text)]">
               핵심 표현과 학습 포인트
             </h5>
             <div id="feedback-vocab-list" class="flex flex-wrap gap-2 pt-1"></div>
@@ -428,17 +571,17 @@
     </div>
 
 
-    <!-- VIEW 2: VOICE SPEAKING VIEW -->
+    <!-- VIEW 3: VOICE SPEAKING VIEW -->
     <div id="view-speaking" class="view-panel hidden space-y-4">
       <div class="surface-card rounded-[24px] p-6 sm:p-8 text-center relative">
 
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary)] mb-4 tabular-nums">
-          <span id="spk-badge-cat">스트리밍</span> · <span id="spk-index-label">문장 1 / 169</span>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] mb-4 tabular-nums">
+          <span id="spk-badge-cat">대기 중</span> · <span id="spk-index-label">문장 0 / 0</span>
         </div>
 
         <p class="text-[13px] text-[var(--ink-secondary)] font-medium mb-2">우리말 문장을 보고 영어로 소리 내어 말해요</p>
         <h2 id="spk-korean-prompt" class="text-[22px] sm:text-[26px] font-bold text-[var(--ink-primary)] mb-6 leading-[1.35] tracking-[-0.02em] max-w-2xl mx-auto">
-          스트리밍은 양날의 검이야.
+          문장을 불러오는 중이에요
         </h2>
 
         <!-- Mic Action Center -->
@@ -471,7 +614,7 @@
         <!-- Action Controls -->
         <div class="flex flex-wrap items-center justify-center gap-2.5">
           <button id="btn-spk-listen-target" class="btn-press btn-secondary h-10 px-4 rounded-[12px] text-[13px] font-semibold flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-[var(--accent-primary)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <svg class="w-4 h-4 text-[var(--accent-primary-text)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
             <span>모범 발음 듣기</span>
           </button>
           <button id="btn-spk-reveal" class="btn-press btn-ghost h-10 px-4 rounded-[12px] text-[13px] font-semibold">
@@ -518,81 +661,6 @@
     </div>
 
 
-    <!-- VIEW 3: FLASHCARD VIEW -->
-    <div id="view-flashcard" class="view-panel hidden space-y-4">
-      <div class="text-center mb-2">
-        <p class="text-[13px] text-[var(--ink-secondary)]">카드를 누르면 우리말과 영어 원문이 앞뒤로 바뀌어요</p>
-      </div>
-
-      <div class="flex justify-center">
-        <div id="fc-container" class="flip-card w-full max-w-xl h-80 sm:h-96 cursor-pointer select-none">
-          <div class="flip-card-inner relative w-full h-full rounded-[24px]">
-            <!-- Front: Korean -->
-            <div class="flip-card-front surface-card absolute inset-0 rounded-[24px] p-8 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span id="fc-cat-badge" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary)]">
-                  스트리밍
-                </span>
-                <span class="text-[12px] text-[var(--ink-tertiary)] font-medium">앞면 · 우리말</span>
-              </div>
-
-              <div class="my-auto text-center">
-                <h3 id="fc-korean-text" class="text-[24px] sm:text-[28px] font-bold text-[var(--ink-primary)] leading-[1.35] tracking-[-0.02em]">
-                  스트리밍은 양날의 검이야.
-                </h3>
-                <p class="text-[13px] text-[var(--ink-tertiary)] mt-4">카드를 눌러 영어 정답을 확인해요</p>
-              </div>
-
-              <div class="text-[12px] text-[var(--ink-disabled)] text-center">
-                눌러서 뒤집기
-              </div>
-            </div>
-
-            <!-- Back: English -->
-            <div class="flip-card-back absolute inset-0 bg-[var(--bg-surface)] border border-[var(--accent-primary)] rounded-[24px] p-8 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-success-weak)] text-[var(--accent-success)]">
-                  뒷면 · 영어 원문
-                </span>
-                <button id="btn-fc-audio" class="btn-press w-10 h-10 rounded-[12px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary)] flex items-center justify-center" title="발음 듣기">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                </button>
-              </div>
-
-              <div class="my-auto text-center space-y-3">
-                <h3 id="fc-english-text" class="text-[20px] sm:text-[24px] font-bold text-[var(--ink-primary)] leading-[1.35] tracking-[-0.015em]">
-                  Streaming is a double-edged sword.
-                </h3>
-                <div id="fc-keyvocab-list" class="flex flex-wrap justify-center gap-1.5 pt-2"></div>
-              </div>
-
-              <div class="text-[12px] text-[var(--accent-primary)] text-center font-medium">
-                다시 누르면 우리말로 돌아가요
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Flashcard Controls -->
-      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-4">
-        <button id="btn-fc-prev" class="btn-press btn-secondary h-10 px-4 rounded-[12px] text-[13px] font-semibold flex items-center gap-1">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          <span>이전</span>
-        </button>
-        <span id="fc-counter" class="text-[13px] text-[var(--ink-secondary)] font-semibold px-2 tabular-nums">1 / 169</span>
-        <button id="btn-fc-shuffle" class="btn-press btn-secondary h-10 px-3.5 rounded-[12px] text-[13px] font-semibold flex items-center gap-1.5" title="카드 순서 무작위 섞기">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          <span>셔플</span>
-        </button>
-        <button id="btn-fc-next" class="btn-press btn-primary h-10 px-5 rounded-[12px] text-[13px] font-bold flex items-center gap-1">
-          <span>다음</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-    </div>
-
-
     <!-- VIEW 4: ALL SENTENCES LIST VIEW -->
     <div id="view-list" class="view-panel hidden space-y-4">
       <!-- Search & Filters -->
@@ -619,7 +687,442 @@
       </div>
     </div>
 
+
+    <!-- VIEW 5: GOOGLE SHEETS CONNECT VIEW -->
+    <div id="view-connect" class="view-panel hidden space-y-5">
+      <!-- Card 1: Connection Settings & Test -->
+      <div class="surface-card rounded-[24px] p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-[20px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">Google Sheets Apps Script 연결</h2>
+              <span id="connect-status-badge" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--bg-subtle)] text-[var(--ink-secondary)]">미연결</span>
+            </div>
+            <p class="text-[14px] text-[var(--ink-secondary)] mt-1">내 Google Sheets에 배포한 Apps Script 웹 앱 URL을 연결해 문장을 불러오고 추가해요.</p>
+          </div>
+          <span id="connect-sync-meta" class="text-[12px] text-[var(--ink-tertiary)] tabular-nums">로컬 캐시 없음</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="connect-api-url" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">Apps Script 웹 앱 URL</label>
+            <input id="connect-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field-input w-full h-12 px-3.5 text-[14px]">
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="connect-api-token" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">쓰기 인증 토큰 <span class="font-normal text-[var(--ink-tertiary)]">(선택 사항 · Script Properties에 API_TOKEN을 설정한 경우만 입력해요)</span></label>
+            <input id="connect-api-token" type="password" placeholder="설정하지 않았다면 비워 두세요" class="field-input w-full h-12 px-3.5 text-[14px]">
+          </div>
+        </div>
+
+        <!-- Inline Test Result -->
+        <div id="connect-test-result" class="hidden p-4 rounded-[16px] border border-[var(--border-hairline)] text-[13px] leading-relaxed"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-clear-cache" class="btn-press btn-ghost h-10 px-3 rounded-[12px] text-[13px] font-semibold">
+              캐시 비우기
+            </button>
+            <button id="btn-connect-reset" class="btn-press btn-ghost h-10 px-3 rounded-[12px] text-[13px] font-semibold text-[var(--ink-secondary)]">
+              설정 초기화
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-connect-test" class="btn-press btn-secondary h-11 px-4 rounded-[12px] text-[14px] font-semibold">
+              연결 테스트
+            </button>
+            <button id="btn-connect-save" class="btn-press btn-primary h-12 px-5 rounded-[14px] text-[15px] font-bold">
+              연결 및 불러오기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: 3-Step Self-Setup Guide -->
+      <div class="surface-card rounded-[24px] p-6 sm:p-8 space-y-5">
+        <div>
+          <h3 class="text-[18px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">나만의 Google Sheets 연결 방법</h3>
+          <p class="text-[13px] text-[var(--ink-secondary)] mt-1">처음 연결하실 때 아래 3단계만 순서대로 진행하면 바로 연동돼요.</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Step 1 -->
+          <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <p class="text-[14px] font-bold text-[var(--ink-primary)]">1단계 · 시트 헤더 준비</p>
+              <p class="text-[13px] text-[var(--ink-secondary)]">새 Google 스프레드시트의 <strong>A1 셀</strong>에 아래 헤더를 붙여넣어 열 구조를 맞춰 주세요.</p>
+              <p class="text-[12px] font-mono text-[var(--ink-tertiary)]">id · category · categoryKo · ko · en · keyVocab · note · active</p>
+            </div>
+            <button id="btn-copy-headers" class="btn-press btn-secondary h-10 px-3.5 rounded-[12px] text-[13px] font-semibold border border-[var(--border-hairline)] shrink-0">
+              헤더 복사 (A1 셀 붙여넣기)
+            </button>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1">
+                <p class="text-[14px] font-bold text-[var(--ink-primary)]">2단계 · Apps Script 코드 붙여넣기</p>
+                <p class="text-[13px] text-[var(--ink-secondary)]">시트 상단 메뉴 <strong>확장 프로그램 → Apps Script</strong>를 열고 기존 코드를 지운 뒤 아래 코드를 붙여넣어 저장해요.</p>
+              </div>
+              <button id="btn-copy-gas" class="btn-press btn-secondary h-10 px-3.5 rounded-[12px] text-[13px] font-semibold border border-[var(--border-hairline)] shrink-0">
+                Code.gs 코드 복사
+              </button>
+            </div>
+
+            <details class="rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3">
+              <summary class="cursor-pointer text-[13px] font-semibold text-[var(--accent-primary-text)] select-none">Code.gs 전체 코드 미리보기</summary>
+              <pre id="gas-source-code" class="mt-3 p-3 rounded-[10px] bg-[var(--bg-subtle)] text-[12px] font-mono text-[var(--ink-primary)] overflow-x-auto max-h-72 leading-relaxed">/**
+ * EnglishStudio — Google Apps Script Web App Proxy (Option B)
+ *
+ * Sheet columns (Row 1 header):
+ *   A: id
+ *   B: category
+ *   C: categoryKo
+ *   D: ko
+ *   E: en
+ *   F: keyVocab  (newline-separated "en : ko" lines or JSON array)
+ *   G: note
+ *   H: active    (TRUE / FALSE)
+ *
+ * Optional write protection:
+ *   In Apps Script Project Settings -&gt; Script Properties, set API_TOKEN
+ *   if you want POST (add/update/delete) requests to require a matching token.
+ */
+
+const SHEET_NAME_PRIMARY = 'Sentences';
+const HEADERS = ['id', 'category', 'categoryKo', 'ko', 'en', 'keyVocab', 'note', 'active'];
+
+function getTargetSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SHEET_NAME_PRIMARY) || ss.getSheets()[0];
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function parseKeyVocab_(raw) {
+  if (Array.isArray(raw)) {
+    return raw
+      .filter(function(item) { return item &amp;&amp; item.en; })
+      .map(function(item) {
+        return { en: String(item.en).trim(), ko: String(item.ko || '').trim() };
+      });
+  }
+  const str = String(raw || '').trim();
+  if (!str) return [];
+
+  if (str.charAt(0) === '[') {
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) {
+        return parseKeyVocab_(parsed);
+      }
+    } catch (err) {
+      // Fallback to line-based parsing below
+    }
+  }
+
+  return str
+    .split(/\r?\n/)
+    .map(function(line) { return line.trim(); })
+    .filter(function(line) { return line.length &gt; 0; })
+    .map(function(line) {
+      const idx = line.indexOf(':');
+      if (idx === -1) {
+        return { en: line, ko: '' };
+      }
+      return {
+        en: line.slice(0, idx).trim(),
+        ko: line.slice(idx + 1).trim()
+      };
+    });
+}
+
+function formatKeyVocab_(arr) {
+  const list = parseKeyVocab_(arr);
+  return list.map(function(item) {
+    return item.ko ? (item.en + ' : ' + item.ko) : item.en;
+  }).join('\n');
+}
+
+function isRowActive_(val) {
+  if (val === false || val === 0) return false;
+  const s = String(val === undefined || val === null ? 'TRUE' : val).trim().toUpperCase();
+  return s !== 'FALSE' &amp;&amp; s !== '0' &amp;&amp; s !== 'NO';
+}
+
+function getHeaderIndexMap_(sheet) {
+  const lastCol = Math.max(sheet.getLastColumn(), HEADERS.length);
+  const rawHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  const map = {};
+  rawHeaders.forEach(function(h, i) {
+    const clean = String(h || '').replace(/^\uFEFF/, '').trim();
+    if (clean) map[clean] = i;
+  });
+  return map;
+}
+
+function doGet(e) {
+  try {
+    const sheet = getTargetSheet_();
+    const lastRow = sheet.getLastRow();
+    if (lastRow &lt; 2) {
+      return jsonResponse_({
+        ok: true,
+        sheetName: sheet.getName(),
+        updatedAt: new Date().toISOString(),
+        count: 0,
+        sentences: []
+      });
+    }
+
+    const colMap = getHeaderIndexMap_(sheet);
+    const lastCol = Math.max(sheet.getLastColumn(), HEADERS.length);
+    const values = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+
+    const idxId = colMap.id !== undefined ? colMap.id : 0;
+    const idxCat = colMap.category !== undefined ? colMap.category : 1;
+    const idxCatKo = colMap.categoryKo !== undefined ? colMap.categoryKo : 2;
+    const idxKo = colMap.ko !== undefined ? colMap.ko : 3;
+    const idxEn = colMap.en !== undefined ? colMap.en : 4;
+    const idxVocab = colMap.keyVocab !== undefined ? colMap.keyVocab : 5;
+    const idxNote = colMap.note !== undefined ? colMap.note : 6;
+    const idxActive = colMap.active !== undefined ? colMap.active : 7;
+
+    const sentences = [];
+    values.forEach(function(row, rowOffset) {
+      const en = String(row[idxEn] || '').trim();
+      const ko = String(row[idxKo] || '').trim();
+      if (!en &amp;&amp; !ko) return;
+      if (!isRowActive_(row[idxActive])) return;
+
+      const rawId = Number(row[idxId]);
+      const id = !isNaN(rawId) &amp;&amp; rawId &gt; 0 ? rawId : (rowOffset + 1);
+      const category = String(row[idxCat] || 'General').trim();
+      const categoryKo = String(row[idxCatKo] || category).trim();
+
+      sentences.push({
+        id: id,
+        category: category,
+        categoryKo: categoryKo,
+        ko: ko,
+        en: en,
+        keyVocab: parseKeyVocab_(row[idxVocab]),
+        note: String(row[idxNote] || '').trim()
+      });
+    });
+
+    return jsonResponse_({
+      ok: true,
+      sheetName: sheet.getName(),
+      updatedAt: new Date().toISOString(),
+      count: sentences.length,
+      sentences: sentences
+    });
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: err &amp;&amp; err.message ? err.message : String(err)
+    });
+  }
+}
+
+function doPost(e) {
+  try {
+    const rawBody = e &amp;&amp; e.postData &amp;&amp; e.postData.contents ? e.postData.contents : '{}';
+    const payload = JSON.parse(rawBody);
+    const expectedToken = PropertiesService.getScriptProperties().getProperty('API_TOKEN');
+    if (expectedToken &amp;&amp; String(payload.token || '') !== String(expectedToken)) {
+      return jsonResponse_({ ok: false, error: '인증 토큰이 일치하지 않습니다.' });
+    }
+
+    const action = String(payload.action || 'add').trim();
+    const sheet = getTargetSheet_();
+    const colMap = getHeaderIndexMap_(sheet);
+    const idxId = colMap.id !== undefined ? colMap.id : 0;
+    const idxActive = colMap.active !== undefined ? colMap.active : 7;
+
+    if (action === 'add') {
+      const s = payload.sentence || payload;
+      const en = String(s.en || '').trim();
+      const ko = String(s.ko || '').trim();
+      const category = String(s.category || '').trim();
+      const categoryKo = String(s.categoryKo || category).trim();
+      const keyVocab = parseKeyVocab_(s.keyVocab);
+      const note = String(s.note || '').trim();
+
+      if (!en || !ko || !category) {
+        return jsonResponse_({ ok: false, error: 'category, ko, en 값은 필수입니다.' });
+      }
+
+      const lastRow = sheet.getLastRow();
+      let maxId = 0;
+      if (lastRow &gt;= 2) {
+        const idVals = sheet.getRange(2, idxId + 1, lastRow - 1, 1).getValues();
+        idVals.forEach(function(r) {
+          const n = Number(r[0]);
+          if (!isNaN(n) &amp;&amp; n &gt; maxId) maxId = n;
+        });
+      }
+      const nextId = maxId + 1;
+      sheet.appendRow([
+        nextId,
+        category,
+        categoryKo,
+        ko,
+        en,
+        formatKeyVocab_(keyVocab),
+        note,
+        true
+      ]);
+
+      return jsonResponse_({
+        ok: true,
+        sentence: {
+          id: nextId,
+          category: category,
+          categoryKo: categoryKo,
+          ko: ko,
+          en: en,
+          keyVocab: keyVocab,
+          note: note
+        }
+      });
+    }
+
+    if (action === 'update' || action === 'delete') {
+      const targetId = Number(payload.id || (payload.sentence &amp;&amp; payload.sentence.id));
+      if (!targetId) {
+        return jsonResponse_({ ok: false, error: '수정/삭제할 문장 id가 필요합니다.' });
+      }
+      const lastRow = sheet.getLastRow();
+      if (lastRow &lt; 2) {
+        return jsonResponse_({ ok: false, error: '문장을 찾을 수 없습니다.' });
+      }
+      const idVals = sheet.getRange(2, idxId + 1, lastRow - 1, 1).getValues();
+      let matchRow = -1;
+      for (var i = 0; i &lt; idVals.length; i++) {
+        if (Number(idVals[i][0]) === targetId) {
+          matchRow = i + 2;
+          break;
+        }
+      }
+      if (matchRow === -1) {
+        return jsonResponse_({ ok: false, error: '해당 id의 문장을 찾을 수 없습니다.' });
+      }
+
+      if (action === 'delete') {
+        sheet.getRange(matchRow, idxActive + 1).setValue(false);
+        return jsonResponse_({ ok: true, id: targetId });
+      }
+
+      const s = payload.sentence || payload;
+      const currentRow = sheet.getRange(matchRow, 1, 1, HEADERS.length).getValues()[0];
+      const updated = {
+        id: targetId,
+        category: s.category !== undefined ? String(s.category).trim() : String(currentRow[1]).trim(),
+        categoryKo: s.categoryKo !== undefined ? String(s.categoryKo).trim() : String(currentRow[2]).trim(),
+        ko: s.ko !== undefined ? String(s.ko).trim() : String(currentRow[3]).trim(),
+        en: s.en !== undefined ? String(s.en).trim() : String(currentRow[4]).trim(),
+        keyVocab: s.keyVocab !== undefined ? parseKeyVocab_(s.keyVocab) : parseKeyVocab_(currentRow[5]),
+        note: s.note !== undefined ? String(s.note).trim() : String(currentRow[6]).trim()
+      };
+
+      sheet.getRange(matchRow, 1, 1, HEADERS.length).setValues([[
+        updated.id,
+        updated.category,
+        updated.categoryKo,
+        updated.ko,
+        updated.en,
+        formatKeyVocab_(updated.keyVocab),
+        updated.note,
+        true
+      ]]);
+
+      return jsonResponse_({ ok: true, sentence: updated });
+    }
+
+    return jsonResponse_({ ok: false, error: '지원하지 않는 action입니다: ' + action });
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: err &amp;&amp; err.message ? err.message : String(err)
+    });
+  }
+}</pre>
+            </details>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-1.5">
+            <p class="text-[14px] font-bold text-[var(--ink-primary)]">3단계 · 웹 앱 배포 후 URL 입력</p>
+            <p class="text-[13px] text-[var(--ink-secondary)]">우측 상단 <strong>배포 → 새 배포 → 웹 앱</strong>에서 실행 주체는 <strong>나</strong>, 액세스 권한은 <strong>모든 사용자</strong>로 설정하고 발급된 <code>/exec</code> URL을 위 입력칸에 넣어 주세요. (스프레드시트 자체는 비공개로 유지돼요.)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
+
+  <!-- MODAL: ADD NEW SENTENCE -->
+  <div id="modal-add-sentence" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-overlay)]" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+    <form id="form-add-sentence" class="surface-card w-full max-w-lg rounded-[20px] p-6 shadow-[var(--shadow-3)] space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="modal-add-title" class="text-[18px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">새 문장 추가하기</h3>
+          <p class="text-[13px] text-[var(--ink-secondary)] mt-1">입력한 문장은 Google Sheets에 바로 저장돼요.</p>
+        </div>
+        <button type="button" id="btn-close-add" class="btn-press w-9 h-9 rounded-[10px] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] flex items-center justify-center" aria-label="닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label for="add-category" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">카테고리 영문 키</label>
+          <input id="add-category" list="category-key-options" required placeholder="예: Business" class="field-input w-full h-12 px-3.5 text-[14px]">
+          <datalist id="category-key-options"></datalist>
+        </div>
+        <div class="space-y-1.5">
+          <label for="add-category-ko" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">카테고리 표시명</label>
+          <input id="add-category-ko" required placeholder="예: 비즈니스 · 회의" class="field-input w-full h-12 px-3.5 text-[14px]">
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-ko" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">우리말 문장</label>
+        <input id="add-ko" required placeholder="예: 지금 제가 맡은 일이 너무 많습니다." class="field-input w-full h-12 px-3.5 text-[14px]">
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-en" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">영어 원문</label>
+        <input id="add-en" required placeholder="예: I have too much on my plate right now." class="field-input w-full h-12 px-3.5 text-[14px]">
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-vocab" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">핵심 어휘 <span class="font-normal text-[var(--ink-tertiary)]">(줄마다 '영문 : 한국어 뜻' 형식)</span></label>
+        <textarea id="add-vocab" rows="2" placeholder="have too much on one's plate : 해야 할 일이 너무 많다" class="field-input w-full p-3.5 text-[14px] resize-none"></textarea>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-note" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">학습 포인트 <span class="font-normal text-[var(--ink-tertiary)]">(선택)</span></label>
+        <textarea id="add-note" rows="2" placeholder="문법이나 뉘앙스 메모를 적어 주세요" class="field-input w-full p-3.5 text-[14px] resize-none"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-add" class="btn-press btn-secondary h-11 px-4 rounded-[12px] text-[14px] font-semibold">
+          취소
+        </button>
+        <button type="submit" id="btn-submit-add" class="btn-press btn-primary h-11 px-5 rounded-[12px] text-[14px] font-bold">
+          시트에 저장하기
+        </button>
+      </div>
+    </form>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
@@ -631,1986 +1134,26 @@
 
   <!-- SCRIPT LOGIC -->
   <script>
-    // 14 EXTRACTED SENTENCES DATA
-    const SENTENCES = [
-      {
-        id: 1,
-        category: "Streaming",
-        categoryKo: "스트리밍",
-        ko: "스트리밍은 양날의 검이야.",
-        en: "Streaming is a double-edged sword.",
-        keyVocab: [
-          { en: "double-edged sword", ko: "양날의 검 (장단점이 공존함)" }
-        ],
-        note: "어떤 대상이 장점과 위험을 동시에 지니고 있음을 비유할 때 가장 널리 쓰이는 표현입니다."
-      },
-      {
-        id: 2,
-        category: "Streaming",
-        categoryKo: "스트리밍",
-        ko: "스트리밍은 원할 때 유연하게 시청할 수 있게 해 줘.",
-        en: "Streaming offers a flexible viewing experience on demand.",
-        keyVocab: [
-          { en: "flexible", ko: "유연한, 자유로운" },
-          { en: "viewing experience", ko: "시청 경험" },
-          { en: "on demand", ko: "원할 때 언제든지 (주문형)" }
-        ],
-        note: "'on demand'는 사용자가 원할 때 즉각 이용할 수 있는 스트리밍 미디어의 핵심 특성을 나타냅니다."
-      },
-      {
-        id: 3,
-        category: "Streaming",
-        categoryKo: "스트리밍",
-        ko: "스트리밍은 정보 과부하와 선택 장애가 오는 것도 있어.",
-        en: "Streaming also comes with information overload and decision paralysis.",
-        keyVocab: [
-          { en: "comes with", ko: "~을 수반하다, 동반하다" },
-          { en: "information overload", ko: "정보 과부하" },
-          { en: "decision paralysis", ko: "결정 마비, 선택 장애" }
-        ],
-        note: "콘텐츠가 너무 많아 결정을 내리지 못하는 현상을 현대 영어로 'decision paralysis'라고 합니다."
-      },
-      {
-        id: 4,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "내 관점에서는, 리부트는 원작 이야기를 통해 기성 관객층을 끌어모으는 정말 좋은 방법이야.",
-        en: "From my point of view, reboots are a great way to attract the older audience for its original stories.",
-        keyVocab: [
-          { en: "from my point of view", ko: "내 관점에서는" },
-          { en: "reboots", ko: "리부트 (기존 시리즈의 재구성)" },
-          { en: "attract the older audience", ko: "기성/원작 관객층을 유치하다" },
-          { en: "original stories", ko: "원작 이야기" }
-        ],
-        note: "자신의 의견이나 시각을 논리적으로 제시할 때 'From my point of view'를 서두에 자주 씁니다."
-      },
-      {
-        id: 5,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "내 관점에서는, 리부트는 원작의 정신을 잘 살리지 못하는 경우가 많아.",
-        en: "From my point of view, reboots often fail to keep the original spirit.",
-        keyVocab: [
-          { en: "fail to keep", ko: "~을 지켜내지/살려내지 못하다" },
-          { en: "the original spirit", ko: "원작 고유의 정신/영혼/감성" }
-        ],
-        note: "원작 특유의 매력이나 본질적인 정체성을 'the original spirit'이라고 부릅니다."
-      },
-      {
-        id: 6,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "내 경험상, 더빙은 문화적 뉘앙스를 덮어버려서 진정성이 떨어지게 만들어.",
-        en: "In my experience, dubbing makes it less authentic by brushing over cultural nuances.",
-        keyVocab: [
-          { en: "in my experience", ko: "내 경험상" },
-          { en: "less authentic", ko: "진정성이 떨어지는, 진짜 같지 않은" },
-          { en: "brush over", ko: "대충 넘어가다, 덮어버리다" },
-          { en: "cultural nuances", ko: "문화적 뉘앙스/미묘한 차이" }
-        ],
-        note: "'brush over'는 세밀한 디테일을 깊이 다루지 않고 가볍게 얼버무려 넘기는 뉘앙스의 구동사입니다."
-      },
-      {
-        id: 7,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "내 경험상, 더빙은 목소리를 바꿔서 시각적인 부분에 더 집중하게 만들어.",
-        en: "In my experience, dubbing makes me focus on the visuals by swapping the voice.",
-        keyVocab: [
-          { en: "focus on the visuals", ko: "시각적인 요소/영상에 집중하다" },
-          { en: "swap the voice", ko: "목소리를 맞바꾸다/대체하다" }
-        ],
-        note: "'make + 목적어 + 동사원형' 사역 구조(makes me focus)와 'by + -ing' 수단 구조가 깔끔하게 쓰였습니다."
-      },
-      {
-        id: 8,
-        category: "Subtitles",
-        categoryKo: "자막",
-        ko: "내 경험상, 자막은 원래 목소리를 유지해서 더 몰입하게 만들어.",
-        en: "In my experience, subtitles make it more immersive by keeping the original voice.",
-        keyVocab: [
-          { en: "subtitles", ko: "자막" },
-          { en: "more immersive", ko: "더 몰입감 넘치는" },
-          { en: "original voice", ko: "배우 본래의 목소리(원음)" }
-        ],
-        note: "'immersive'는 시청각 콘텐츠의 몰입도를 묘사할 때 가장 인기 있는 핵심 형용사입니다."
-      },
-      {
-        id: 9,
-        category: "Subtitles",
-        categoryKo: "자막",
-        ko: "내 경험상, 자막은 멀티태스킹을 하게 해서 집중하기 어렵게 만들어.",
-        en: "In my experience, subtitles make it more distracting by having me multitask.",
-        keyVocab: [
-          { en: "distracting", ko: "산만하게 만드는, 방해되는" },
-          { en: "having me multitask", ko: "내가 멀티태스킹(화면과 글을 동시 확인)하게 하다" }
-        ],
-        note: "'distracting'은 집중을 흐트러뜨리는 요소를 지칭하며, 'have me multitask'는 사역의 뉘앙스를 담고 있습니다."
-      },
-      {
-        id: 10,
-        category: "Binge-watching",
-        categoryKo: "몰아보기",
-        ko: "이거 몰아볼래?",
-        en: "Do you wanna binge-watch it?",
-        keyVocab: [
-          { en: "wanna", ko: "want to의 구어 축약" },
-          { en: "binge-watch", ko: "(드라마 등을) 몰아보다" }
-        ],
-        note: "친구에게 시리즈를 한 번에 연달아 정주행하자고 제안할 때 가장 직관적이고 자연스러운 일상 회화입니다."
-      },
-      {
-        id: 11,
-        category: "Binge-watching",
-        categoryKo: "몰아보기",
-        ko: "몰아보기를 하면 원할 때 몰입감 있고 만족스럽게 볼 수 있어.",
-        en: "Binge-watching offers an immersive and satisfying viewing experience on demand.",
-        keyVocab: [
-          { en: "satisfying", ko: "만족스러운" },
-          { en: "viewing experience on demand", ko: "원할 때 누리는 시청 경험" }
-        ],
-        note: "3대 키워드인 'immersive', 'satisfying', 'on demand'가 하나로 결합된 완성도 높은 문장입니다."
-      },
-      {
-        id: 12,
-        category: "Binge-watching",
-        categoryKo: "몰아보기",
-        ko: "몰아보기는 화면 피로감이 생기는 것도 있어.",
-        en: "Binge-watching also comes with screen fatigue.",
-        keyVocab: [
-          { en: "comes with", ko: "~이 수반되다, 따르다" },
-          { en: "screen fatigue", ko: "화면/스크린 시청 피로감" }
-        ],
-        note: "화면을 오랫동안 응시해 발생하는 눈의 피로와 두통 등을 총칭하여 'screen fatigue'라고 합니다."
-      },
-      {
-        id: 13,
-        category: "Binge-watching",
-        categoryKo: "몰아보기",
-        ko: "나는 새 시즌이 나왔을 때 몰아보는 걸 정말 좋아해.",
-        en: "I love binge-watching when a new season comes out.",
-        keyVocab: [
-          { en: "when a new season comes out", ko: "새 시즌이 공개될/나올 때" }
-        ],
-        note: "'come out'은 영화, 음반, 시리즈 시즌이 대중에게 공개/출시되는 것을 뜻하는 가장 대중적인 구동사입니다."
-      },
-      {
-        id: 14,
-        category: "Binge-watching",
-        categoryKo: "몰아보기",
-        ko: "나는 한 번에 한 편씩 보는 걸 선호해.",
-        en: "I prefer taking in one episode at a time.",
-        keyVocab: [
-          { en: "prefer ~ing", ko: "~하기를 선호하다" },
-          { en: "take in", ko: "(작품을) 감상하다, 음미하다" },
-          { en: "one episode at a time", ko: "한 번에 한 편씩" }
-        ],
-        note: "'take in'은 단순히 눈으로 보는 것 이상의 깊이 있는 감상을 뜻하며, 'at a time'은 '한 번에'라는 빈출 숙어입니다."
-      },
-      {
-        id: 15,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "저는 독립성을 중요하게 생각해서 혼자 하는 여행을 선호해요.",
-        en: "I prefer solo travel because I value independence.",
-        keyVocab: [
-          { en: "prefer solo travel", ko: "혼자 하는 여행(혼행)을 선호하다" },
-          { en: "value independence", ko: "독립성을 중요하게 생각하다/가치 있게 여기다" }
-        ],
-        note: "'value'는 명사로 '가치'뿐만 아니라 타동사로 '~을 중요하게 여기다, 높이 평가하다'의 의미로 매우 자주 쓰입니다."
-      },
-      {
-        id: 16,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "저는 경험을 나누는 걸 좋아해서 함께하는 여행을 선호해요.",
-        en: "I prefer group travel because I like having shared experiences.",
-        keyVocab: [
-          { en: "prefer group travel", ko: "단체/함께하는 여행을 선호하다" },
-          { en: "shared experiences", ko: "경험을 나누는 것, 공유된 경험" }
-        ],
-        note: "'having shared experiences'는 함께 소중한 추억이나 경험을 공유한다는 뉘앙스를 자연스럽게 표현합니다."
-      },
-      {
-        id: 17,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "제가 지금까지 제일 좋았던 여행은 발리였어요.",
-        en: "My favorite trip ever was to Bali.",
-        keyVocab: [
-          { en: "favorite trip ever", ko: "지금까지/역대 가장 좋았던 여행" },
-          { en: "was to Bali", ko: "발리로 떠난 여행이었다" }
-        ],
-        note: "'ever'는 favorite 뒤에 위치하여 '역대, 지금까지 중 가장'이라는 강조 의미를 자연스럽게 전달합니다."
-      },
-      {
-        id: 18,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 약간 A 타입이야.",
-        en: "I'm a bit Type A.",
-        keyVocab: [
-          { en: "a bit", ko: "약간, 조금" },
-          { en: "Type A", ko: "계획적이고 꼼꼼한 성향의 타입" }
-        ],
-        note: "영어권에서 'Type A'는 목표 지향적이고 계획을 철저히 세우는 성격을 가리킬 때 자주 쓰입니다."
-      },
-      {
-        id: 19,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 시간을 최대한 알차게 쓰는 걸 좋아해.",
-        en: "I like to make the most of my time.",
-        keyVocab: [
-          { en: "make the most of", ko: "~을 최대한 활용하다/알차게 쓰다" }
-        ],
-        note: "'make the most of ~'는 주어진 시간이나 기회를 남김없이 최대한으로 활용한다는 아주 유용한 숙어입니다."
-      },
-      {
-        id: 20,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 약간 B 타입이야.",
-        en: "I'm a bit Type B.",
-        keyVocab: [
-          { en: "Type B", ko: "느긋하고 즉흥적인 성향의 타입" }
-        ],
-        note: "'Type A'와 대비되어 여유롭고 유연하며 즉흥적인 성향을 표현할 때 'Type B'라고 합니다."
-      },
-      {
-        id: 21,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 새로운 기회에 열려 있는 걸 좋아해.",
-        en: "I like to stay open to opportunities.",
-        keyVocab: [
-          { en: "stay open to", ko: "~에 열린 태도를 유지하다" },
-          { en: "opportunities", ko: "기회들" }
-        ],
-        note: "'be open to' 대신 'stay open to'를 쓰면 계속해서 열린 마음을 유지한다는 뉘앙스가 살아납니다."
-      },
-      {
-        id: 22,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "너는 어때?",
-        en: "What about you?",
-        keyVocab: [
-          { en: "What about you?", ko: "너는 어때? (상대방에게 되물을 때)" }
-        ],
-        note: "자신의 성향이나 의견을 말한 뒤 자연스럽게 상대방의 생각을 물어볼 때 쓰는 핵심 회화 표현입니다."
-      },
-      {
-        id: 23,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "우리 같이 여행하면 잘 맞을 것 같아!",
-        en: "I think we'd travel well together!",
-        keyVocab: [
-          { en: "we'd (we would)", ko: "우리가 ~할 것 같다 (가정/추측)" },
-          { en: "travel well together", ko: "함께 여행할 때 호흡이 잘 맞다" }
-        ],
-        note: "동사 travel 뒤에 부사 well을 붙여 여행 스타일이나 궁합이 잘 맞는다는 뜻을 자연스럽게 전달합니다."
-      },
-      {
-        id: 24,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "우리 여행 스타일이 꽤 다른 것 같아.",
-        en: "It sounds like our travel styles are quite different.",
-        keyVocab: [
-          { en: "It sounds like ~", ko: "~인 것 같아 (들은 바로는 ~처럼 들리네)" },
-          { en: "quite different", ko: "꽤 다른" }
-        ],
-        note: "상대방의 말을 듣고 부드럽게 차이점을 짚을 때 'It sounds like ~'로 시작하면 훨씬 자연스럽습니다."
-      },
-      {
-        id: 25,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "비슷한 여행 스타일을 갖는 게 매우 중요하기 때문에 나는 A 타입 성격을 가진 사람을 선호해.",
-        en: "I prefer a person who has a type A personality because it is very important to have a similar type of traveling.",
-        keyVocab: [
-          { en: "type A personality", ko: "계획적이고 꼼꼼한 A형 성격" },
-          { en: "similar type of traveling", ko: "비슷한 여행 방식/스타일" }
-        ],
-        note: "관계대명사 'who'로 선호하는 동행자의 성향을 구체화하고 'because'로 이유를 자연스럽게 이어준 문장입니다."
-      },
-      {
-        id: 26,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 늘 프랑스에 가보고 싶었어.",
-        en: "I've always wanted to go to France.",
-        keyVocab: [
-          { en: "I've always wanted to ~", ko: "나는 늘 ~해보고 싶었어 (현재완료 소망)" }
-        ],
-        note: "오래전부터 지금까지 계속 품어온 버킷리스트나 소망을 말할 때 'I've always wanted to ~' 패턴을 씁니다."
-      },
-      {
-        id: 27,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 늘 태국에 가보고 싶었어.",
-        en: "I've always wanted to go to Thailand.",
-        keyVocab: [
-          { en: "go to Thailand", ko: "태국에 가다" }
-        ],
-        note: "국가 이름만 바꾸어 반복 연습하며 'I've always wanted to' 패턴을 입에 붙이기 좋은 문장입니다."
-      },
-      {
-        id: 28,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 늘 명상 프로그램에 참여해보고 싶었어.",
-        en: "I've always wanted to do a meditation retreat.",
-        keyVocab: [
-          { en: "meditation retreat", ko: "명상 리트릿/수련 프로그램" }
-        ],
-        note: "'retreat'는 일상에서 벗어나 휴식이나 명상·치유에 집중하는 프로그램이나 수련회를 뜻합니다."
-      },
-      {
-        id: 29,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "너는 여행을 가게 되는 동기가 뭐야?",
-        en: "What motivates you to travel?",
-        keyVocab: [
-          { en: "motivate ~ to", ko: "~가 ...하도록 동기를 부여하다" }
-        ],
-        note: "단순히 'Why do you travel?'보다 상대방의 가치관이나 원동력을 세련되게 묻는 질문입니다."
-      },
-      {
-        id: 30,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나에게 여행이란, 두려움을 극복하는 거야.",
-        en: "For me, travel is about overcoming my fears.",
-        keyVocab: [
-          { en: "be about ~ing", ko: "~하는 것에 관한 것이다 / ~이 핵심이다" },
-          { en: "overcoming my fears", ko: "내 두려움을 극복하는 것" }
-        ],
-        note: "'For me, X is about ~ing'는 나에게 X가 어떤 의미인지 정의할 때 매우 자주 쓰이는 핵심 구문입니다."
-      },
-      {
-        id: 31,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나에게 여행이란, 호화로움을 경험하는 거야.",
-        en: "For me, travel is about experiencing luxury.",
-        keyVocab: [
-          { en: "experiencing luxury", ko: "호화로움/럭셔리를 경험하는 것" }
-        ],
-        note: "'experience'를 동명사로 사용하여 여행에서 추구하는 가치(호화로움, 여유)를 간결하게 표현했습니다."
-      },
-      {
-        id: 32,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "지도 앱에 가고 싶은 곳 표시해 놓고 그냥 (자유롭게) 돌아다니는 게 좋을 것 같아.",
-        en: "I think we should pin places on a map app and then just wander.",
-        keyVocab: [
-          { en: "pin places", ko: "장소를 핀으로 꽂아 표시하다" },
-          { en: "wander", ko: "발길 닿는 대로 자유롭게 돌아다니다" }
-        ],
-        note: "지도 앱에 가고 싶은 곳을 저장해 두는 동작을 영어로 'pin places on a map app'이라고 자연스럽게 표현합니다."
-      },
-      {
-        id: 33,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 약간 A 타입이라 계획대로 움직이는 걸 좋아해.",
-        en: "I like to stick to a plan because I'm a bit Type A.",
-        keyVocab: [
-          { en: "stick to a plan", ko: "계획을 고수하다, 계획대로 움직이다" },
-          { en: "Type A", ko: "계획적이고 꼼꼼한 성향" }
-        ],
-        note: "'stick to ~'는 세워둔 계획이나 일정, 규칙 등을 바꾸지 않고 그대로 따를 때 가장 자주 쓰는 구동사입니다."
-      },
-      {
-        id: 34,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "우린 서로 균형을 맞춰줄 것 같아.",
-        en: "I think we will balance each other out.",
-        keyVocab: [
-          { en: "balance each other out", ko: "서로의 부족한 면을 보완해 균형을 맞추다" }
-        ],
-        note: "성향이 서로 다른 두 사람이 만나 조화를 이룰 때 'balance each other out'이라는 표현이 아주 자연스럽습니다."
-      },
-      {
-        id: 35,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나는 늘 사파리에 가보고 싶었어.",
-        en: "I've always wanted to go on a safari.",
-        keyVocab: [
-          { en: "go on a safari", ko: "사파리 여행을 가다" }
-        ],
-        note: "사파리나 크루즈, 소풍 같은 체험형 여정을 말할 때는 'go to' 대신 'go on a ~' 전치사를 사용합니다."
-      },
-      {
-        id: 36,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "내 위치를 꼭 공유할게.",
-        en: "I'll make sure to share my location with you.",
-        keyVocab: [
-          { en: "make sure to ~", ko: "반드시 ~하다, 꼭 ~하도록 하다" },
-          { en: "share my location", ko: "내 위치를 공유하다" }
-        ],
-        note: "상대방을 안심시키며 꼭 챙기겠다고 약속할 때 'I'll make sure to ~'로 시작하면 믿음직한 뉘앙스가 살아납니다."
-      },
-      {
-        id: 37,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "현지인들이 가는 장소에 가서 추천을 받는 게 좋을 것 같아.",
-        en: "I think we should go to local spots and get recommendations.",
-        keyVocab: [
-          { en: "local spots", ko: "현지인들이 자주 가는 곳/로컬 명소" },
-          { en: "get recommendations", ko: "추천을 받다" }
-        ],
-        note: "관광객 위주의 명소 대신 현지 분위기를 느끼고 싶을 때 'local spots'라는 표현을 자주 씁니다."
-      },
-      {
-        id: 38,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "(자유롭게) 돌아다닐 시간만 좀 낼 수 있으면, 난 주요 일정은 그대로 따를 수 있어.",
-        en: "If we can set aside time to wander, I can stick to the main itinerary.",
-        keyVocab: [
-          { en: "set aside time", ko: "시간을 따로 내다/확보하다" },
-          { en: "main itinerary", ko: "주요 여행 일정" }
-        ],
-        note: "'set aside time'은 바쁜 일정 속에서도 특정 활동을 위해 시간을 별도로 비워 둔다는 뜻입니다."
-      },
-      {
-        id: 39,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 화면 휴식 시간을 가지려고 해.",
-        en: "I try to take screen breaks.",
-        keyVocab: [
-          { en: "try to ~", ko: "~하려고 노력하다" },
-          { en: "take screen breaks", ko: "화면(디지털 기기)을 보지 않고 쉬는 시간을 가지다" }
-        ],
-        note: "장시간 스마트폰이나 모니터를 보다가 의식적으로 눈을 쉬게 해주는 습관을 'take screen breaks'라고 표현합니다."
-      },
-      {
-        id: 40,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 하루 화면 보는 시간을 제한하려고 해.",
-        en: "I try to limit daily screen time.",
-        keyVocab: [
-          { en: "limit ~", ko: "~을 제한하다" },
-          { en: "daily screen time", ko: "하루 화면 사용 시간" }
-        ],
-        note: "스마트폰이나 컴퓨터 화면을 보는 총시간을 영어에서는 일상적으로 'screen time'이라고 부릅니다."
-      },
-      {
-        id: 41,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 눈 피로가 걱정돼.",
-        en: "I worry about eye strain.",
-        keyVocab: [
-          { en: "worry about ~", ko: "~에 대해 걱정하다" },
-          { en: "eye strain", ko: "눈의 피로, 안정 피로" }
-        ],
-        note: "화면이나 책을 오래 봐서 눈이 뻐근하고 피로해지는 증상을 'eye strain'이라고 합니다."
-      },
-      {
-        id: 42,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 아이들이 SNS를 사용하는 게 걱정돼.",
-        en: "I worry about kids using social media.",
-        keyVocab: [
-          { en: "social media", ko: "SNS, 소셜 미디어" }
-        ],
-        note: "전치사 'about' 뒤에 의미상 주어 'kids'와 동명사 'using'을 붙여 '아이들이 ~하는 것'을 표현했습니다."
-      },
-      {
-        id: 43,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "산만함 때문에 고생한다면, 디지털 디톡스 하는 날을 가져보는 것도 방법이야.",
-        en: "If you struggle with feeling scatterbrained, you can try having a digital detox day.",
-        keyVocab: [
-          { en: "struggle with ~", ko: "~ 때문에 고생하다, 애먹다" },
-          { en: "scatterbrained", ko: "산만한, 정신이 산란한" },
-          { en: "digital detox day", ko: "디지털 기기 없이 보내는 디톡스 날" }
-        ],
-        note: "집중이 안 되고 머리가 산만한 상태를 'feeling scatterbrained'라고 하며, 'try + 동명사'는 '시험 삼아 ~해 보다'라는 뜻입니다."
-      },
-      {
-        id: 44,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "허리 통증으로 고생한다면, 스탠딩 책상을 써보는 것도 방법이야.",
-        en: "If you struggle with back pain, you could try a standing desk.",
-        keyVocab: [
-          { en: "back pain", ko: "허리 통증, 요통" },
-          { en: "standing desk", ko: "서서 일하는 스탠딩 책상" }
-        ],
-        note: "'you could try ~'를 쓰면 상대방에게 강요하지 않고 부드럽게 해결책을 제안할 수 있습니다."
-      },
-      {
-        id: 45,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 자기 직전에 폰을 확인해.",
-        en: "I check my phone right before bed.",
-        keyVocab: [
-          { en: "check my phone", ko: "휴대폰을 확인하다" },
-          { en: "right before bed", ko: "잠자기 직전에" }
-        ],
-        note: "시간 부사 앞에 'right'를 붙이면 '바로 직전/직후'라는 시점을 또렷하게 강조할 수 있습니다."
-      },
-      {
-        id: 46,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 매일 아침 SNS를 너무 오래 봐.",
-        en: "I scroll on social media for too long every morning.",
-        keyVocab: [
-          { en: "scroll on social media", ko: "SNS 피드를 계속 내리며 보다" },
-          { en: "for too long", ko: "너무 오랫동안" }
-        ],
-        note: "목적 없이 피드를 계속 내리며 SNS를 보는 동작은 'watch'나 'see' 대신 'scroll on social media'가 훨씬 자연스럽습니다."
-      },
-      {
-        id: 47,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "너도 이런 일 당한 적 있어?",
-        en: "Has this ever happened to you?",
-        keyVocab: [
-          { en: "happen to ~", ko: "~에게 (일이) 일어나다" }
-        ],
-        note: "상대방의 공감을 이끌어내며 비슷한 경험이 있는지 물어볼 때 자주 쓰이는 현재완료 의문문입니다."
-      },
-      {
-        id: 48,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "나도 전에 잠수 타기 당한 적 있어.",
-        en: "I've been ghosted before.",
-        keyVocab: [
-          { en: "be ghosted", ko: "연락이 갑자기 끊기다 (잠수 타기를 당하다)" }
-        ],
-        note: "'ghost'는 동사로 '아무 설명 없이 갑자기 연락을 끊고 잠수 타다'라는 뜻이며, 당한 입장에서는 수동태 'be ghosted'를 씁니다."
-      },
-      {
-        id: 49,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "우리 매일 연락했었는데, 갑자기 (걔가) 연락을 끊어버렸어.",
-        en: "We used to chat every day, but then suddenly, they went silent.",
-        keyVocab: [
-          { en: "used to ~", ko: "예전에는 (습관적으로) ~하곤 했다" },
-          { en: "go silent", ko: "갑자기 침묵하다, 연락이 두절되다" }
-        ],
-        note: "단수 특정인이라도 성별을 특정하지 않고 자연스럽게 지칭할 때 일상 영어에서는 'they'를 자주 씁니다."
-      },
-      {
-        id: 50,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "사람들이 잠수를 타는 대신 그냥 솔직하게 얘기했으면 좋겠어.",
-        en: "I wish people would just be honest instead of ghosting.",
-        keyVocab: [
-          { en: "I wish ~ would ...", ko: "~가 ...했으면 좋겠어 (아쉬움/바람)" },
-          { en: "instead of ~ing", ko: "~하는 대신에" }
-        ],
-        note: "현실에 대한 아쉬움이나 상대의 태도 변화를 바랄 때 'I wish + 주어 + would' 구문을 활용합니다."
-      },
-      {
-        id: 51,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "(너) 자신을 잘 돌보는 데 집중해 봐.",
-        en: "Try to focus on self-care.",
-        keyVocab: [
-          { en: "focus on ~", ko: "~에 집중하다" },
-          { en: "self-care", ko: "자기 돌봄, 스스로를 챙기는 것" }
-        ],
-        note: "힘든 일을 겪은 친구에게 따뜻하게 위로와 조언을 건넬 때 유용한 표현입니다."
-      },
-      {
-        id: 52,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "넌 언제나 멋진 사람이라는 걸 잊지 마.",
-        en: "Remember that you've always been a wonderful person.",
-        keyVocab: [
-          { en: "wonderful person", ko: "멋진 사람, 훌륭한 사람" }
-        ],
-        note: "과거부터 지금까지 변함없이 그래왔다는 뉘앙스를 주기 위해 현재완료 'you've always been'을 사용했습니다."
-      },
-      {
-        id: 53,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "엿들으려던 건 아닌데, 혹시 잠수 타는 것에 대해 얘기 중이세요?",
-        en: "I didn't mean to eavesdrop, but are you talking about ghosting?",
-        keyVocab: [
-          { en: "didn't mean to ~", ko: "일부러 ~하려던 건 아니야" },
-          { en: "eavesdrop", ko: "남의 대화를 엿듣다" }
-        ],
-        note: "옆 사람의 대화에 예의 바르게 끼어들 때 'I didn't mean to eavesdrop, but ~'는 아주 자연스러운 오프닝 문구입니다."
-      },
-      {
-        id: 54,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "엿들으려던 건 아닌데, 혹시 잠수 타기 당하는 것에 대해 얘기 중이세요?",
-        en: "I didn't mean to eavesdrop, but are you talking about being ghosted?",
-        keyVocab: [
-          { en: "being ghosted", ko: "잠수 타기를 당하는 것 (동명사 수동형)" }
-        ],
-        note: "전치사 'about' 뒤에 수동 의미의 동명사 'being ghosted'를 써서 '잠수를 당하는 상황'을 정확히 구분했습니다."
-      },
-      {
-        id: 55,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "사람들은 보통 소통 능력이 부족해서 잠수를 타요.",
-        en: "People often ghost due to poor communication skills.",
-        keyVocab: [
-          { en: "due to ~", ko: "~ 때문에" },
-          { en: "poor communication skills", ko: "부족한/서툰 의사소통 능력" }
-        ],
-        note: "능력이 부족하거나 서툴다고 말할 때 'low' 대신 'poor'를 쓰는 것이 영어에서 자연스러운 연어입니다."
-      },
-      {
-        id: 56,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "이번 일을 배움의 기회로 생각해 보세요.",
-        en: "Try to see this as a learning experience.",
-        keyVocab: [
-          { en: "see A as B", ko: "A를 B로 여기다/바라보다" },
-          { en: "learning experience", ko: "배움의 경험/기회" }
-        ],
-        note: "아쉬운 일이나 실수를 긍정적인 관점으로 전환해 격려할 때 자주 쓰는 표현입니다."
-      },
-      {
-        id: 57,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "엿들으려던 건 아닌데, 혹시 (요즘) 뜨는 영상에 대해 얘기 중이세요?",
-        en: "I didn't mean to eavesdrop, but are you talking about that viral video?",
-        keyVocab: [
-          { en: "viral video", ko: "입소문이 나며 화제가 된 영상" }
-        ],
-        note: "SNS나 인터넷에서 빠르게 퍼지며 유행하는 콘텐츠를 'viral'이라고 합니다."
-      },
-      {
-        id: 58,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "엿들으려던 건 아닌데, 혹시 며칠 전에 있었던 폭풍에 대해 얘기 중이세요?",
-        en: "I didn't mean to eavesdrop, but are you talking about the storms the other day?",
-        keyVocab: [
-          { en: "the other day", ko: "며칠 전에, 요전에" }
-        ],
-        note: "'the other day'는 정확한 날짜가 아니라 막연히 '며칠 전에' 있었던 일을 가리킬 때 매우 자주 씁니다."
-      },
-      {
-        id: 59,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "엿들으려던 건 아닌데, 혹시 시내에서 열린 축제에 대해 얘기 중이세요?",
-        en: "I didn't mean to eavesdrop, but are you talking about the festival in the city?",
-        keyVocab: [
-          { en: "in the city", ko: "시내에서, 도심에서" }
-        ],
-        note: "지역 행사나 화젯거리를 주제로 자연스럽게 스몰 토크를 시작하는 패턴입니다."
-      },
-      {
-        id: 60,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "저는 스몰 토크 나누는 게 익숙해요.",
-        en: "I'm used to making small talk.",
-        keyVocab: [
-          { en: "be used to ~ing", ko: "~하는 데 익숙하다" },
-          { en: "make small talk", ko: "가벼운 일상 대화(스몰 토크)를 나누다" }
-        ],
-        note: "'be used to' 뒤의 'to'는 전치사이므로 반드시 동명사('making')가 와야 합니다."
-      },
-      {
-        id: 61,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "우리 나라에서는 이런 모임에서 스몰 토크 하는 게 꽤 흔해요.",
-        en: "In my country, small talk is quite common at a social gathering like this.",
-        keyVocab: [
-          { en: "quite common", ko: "꽤 흔한" },
-          { en: "social gathering", ko: "사교 모임, 친목 모임" }
-        ],
-        note: "파티나 네트워킹 행사처럼 사람들이 어울리는 자리를 'social gathering'이라고 표현합니다."
-      },
-      {
-        id: 62,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "저는 스몰 토크 나누는 게 익숙하지 않아요.",
-        en: "I'm not used to making small talk.",
-        keyVocab: [
-          { en: "be not used to ~ing", ko: "~하는 게 익숙하지 않다" }
-        ],
-        note: "어색함이나 문화적 차이를 정중하게 밝힐 때 유용한 표현입니다."
-      },
-      {
-        id: 63,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "우리 문화에서는 보통 각자 조용히 있는 편이에요.",
-        en: "In my culture, we typically keep to ourselves.",
-        keyVocab: [
-          { en: "typically", ko: "보통, 대개" },
-          { en: "keep to oneself", ko: "남과 어울리지 않고 조용히 자기 일만 하다" }
-        ],
-        note: "'keep to ourselves'는 여러 사람이 모여 있어도 서로 간섭하지 않고 조용히 각자 지내는 성향을 나타냅니다."
-      },
-      {
-        id: 64,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "제가 느낀 큰 차이점 중 하나는, 미국 사람들은 낯선 사람하고도 (쉽게) 대화를 나눈다는 거예요.",
-        en: "One big difference I've noticed is that Americans tend to chat with strangers.",
-        keyVocab: [
-          { en: "tend to ~", ko: "~하는 경향이 있다" },
-          { en: "chat with strangers", ko: "낯선 사람과 담소를 나누다" }
-        ],
-        note: "'One big difference I've noticed is that ~'은 두 문화나 상황을 비교해 설명할 때 매우 깔끔한 도입구입니다."
-      },
-      {
-        id: 65,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "우리 문화에서는 보통 예의상 침묵을 지키는 걸 중요하게 생각해요.",
-        en: "In my culture, we typically value polite silence.",
-        keyVocab: [
-          { en: "value ~", ko: "~을 소중히/중요하게 여기다" },
-          { en: "polite silence", ko: "예의 바른 침묵" }
-        ],
-        note: "단어 'value'를 동사로 쓰면 '가치 있게 여기다, 중요하게 생각하다'라는 뜻이 됩니다."
-      },
-      {
-        id: 66,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "내가 즐겨 가는 곳은 아늑한 카페야. 분위기가 편안해.",
-        en: "My go-to hangout spot is a cozy café. It's got a laid-back vibe.",
-        keyVocab: [
-          { en: "go-to hangout spot", ko: "자주 가는 단골 아지트/장소" },
-          { en: "laid-back vibe", ko: "느긋하고 편안한 분위기" }
-        ],
-        note: "'go-to'는 '믿고 자주 찾게 되는 단골~', 'laid-back'은 '여유롭고 긴장이 풀리는'이라는 뜻의 원어민 애용 표현입니다."
-      },
-      {
-        id: 67,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "내가 즐겨 가는 곳은 동네 공원이야. 거기서 조용히 대화 나누는 걸 좋아해.",
-        en: "My go-to hangout spot is a local park. I enjoy having intimate conversations there.",
-        keyVocab: [
-          { en: "local park", ko: "동네 공원" },
-          { en: "intimate conversation", ko: "오붓하고 진솔한 대화" }
-        ],
-        note: "'intimate'는 여기서 사적이고 오붓하며 깊이 있는 대화를 뜻합니다."
-      },
-      {
-        id: 68,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "내가 즐겨 가는 곳은 북적이는 바야. 분위기가 활기차.",
-        en: "My go-to hangout spot is a bustling bar. It's got a lively vibe.",
-        keyVocab: [
-          { en: "bustling", ko: "북적거리는, 활기가 넘치는" },
-          { en: "lively vibe", ko: "생기 넘치고 활기찬 분위기" }
-        ],
-        note: "활기차고 사람이 많이 오가는 장소를 묘사할 때 'bustling'과 'lively'가 잘 어울립니다."
-      },
-      {
-        id: 69,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "내가 즐겨 가는 곳은 쇼핑몰이야. 거기서 쇼핑하는 걸 좋아해.",
-        en: "My go-to hangout spot is a mall. I enjoy shopping there.",
-        keyVocab: [
-          { en: "enjoy ~ing", ko: "~하는 것을 즐기다" }
-        ],
-        note: "'enjoy' 뒤에는 to부정사가 아니라 동명사('shopping')를 목적어로 취합니다."
-      },
-      {
-        id: 70,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "네가 즐겨 가는 곳은 어디야?",
-        en: "What's your go-to hangout spot?",
-        keyVocab: [
-          { en: "hangout spot", ko: "자주 어울려 노는 장소" }
-        ],
-        note: "상대방이 평소 친구들과 시간을 보내는 단골 장소를 자연스럽게 묻는 질문입니다."
-      },
-      {
-        id: 71,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "이번 주 토요일은 일정이 어때?",
-        en: "How's your Saturday looking?",
-        keyVocab: [
-          { en: "How's ~ looking?", ko: "~ 일정/상황이 어때?" }
-        ],
-        note: "'Are you free on Saturday?' 대신 쓸 수 있는 훨씬 부드럽고 자연스러운 약속 잡기 표현입니다."
-      },
-      {
-        id: 72,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "2시에 만날래?",
-        en: "Wanna meet up at 2?",
-        keyVocab: [
-          { en: "meet up", ko: "(약속해서) 만나다" }
-        ],
-        note: "친구 사이에서 가볍게 시간과 장소를 제안할 때 'Wanna meet up ~?'을 즐겨 씁니다."
-      },
-      {
-        id: 73,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "그때 보자!",
-        en: "See you then!",
-        keyVocab: [
-          { en: "then", ko: "그때 (앞에서 정한 약속 시간)" }
-        ],
-        note: "약속 시간이나 날짜가 정해진 직후에 '그때 보자'라고 인사할 때 쓰는 짧은 마무리 문장입니다."
-      },
-      {
-        id: 74,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "이번 주말에 같이 놀래요?",
-        en: "Wanna hang out this weekend?",
-        keyVocab: [
-          { en: "hang out", ko: "(편하게) 어울려 놀다, 시간을 보내다" }
-        ],
-        note: "특별한 목적이 없더라도 가볍게 만나 시간을 보내자고 제안할 때 'hang out'을 씁니다."
-      },
-      {
-        id: 75,
-        category: "Social",
-        categoryKo: "관계 · 스몰토크",
-        ko: "우리 나라에서는 스포츠 바에서 노는 게 흔하지 않아요.",
-        en: "In my country, it's not very common to hang out at a sports bar.",
-        keyVocab: [
-          { en: "not very common", ko: "그리 흔하지 않은" },
-          { en: "sports bar", ko: "스포츠 경기를 보며 술을 마시는 바" }
-        ],
-        note: "가주어 'it'과 진주어 'to hang out ~' 구조로 문화적 차이를 명확하게 전달합니다."
-      },
-      {
-        id: 76,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "잠자는 걸 취미로 생각하는 것도 이해가 돼.",
-        en: "Treating sleeping as a hobby makes sense.",
-        keyVocab: [
-          { en: "treat A as B", ko: "A를 B로 여기다/취급하다" },
-          { en: "make sense", ko: "이해가 되다, 말이 되다" }
-        ],
-        note: "동명사구 'Treating sleeping as a hobby' 전체가 주어 역할을 해 단수 동사 'makes'를 받습니다."
-      },
-      {
-        id: 77,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "잠자는 걸 정말 취미라고 할 수 있는지 잘 모르겠어.",
-        en: "I'm not sure if sleeping really counts as a hobby.",
-        keyVocab: [
-          { en: "count as ~", ko: "~로 인정되다, ~에 해당하다" }
-        ],
-        note: "어떤 활동이 특정 범주에 포함되는지 따질 때 'count as ~'가 매우 유용합니다."
-      },
-      {
-        id: 78,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "꼭 필요한 것이 아니라 사치가 되었어.",
-        en: "It's become a luxury rather than a necessity.",
-        keyVocab: [
-          { en: "luxury", ko: "사치, 호사" },
-          { en: "rather than", ko: "~라기보다는" },
-          { en: "necessity", ko: "필수품, 꼭 필요한 것" }
-        ],
-        note: "'A rather than B'는 'B라기보다는 A'라는 대조를 간결하게 표현할 때 자주 쓰입니다."
-      },
-      {
-        id: 79,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "다만 선택이라기보다는 필수적인 거라는 거야.",
-        en: "It's just that it's essential rather than optional.",
-        keyVocab: [
-          { en: "It's just that ~", ko: "단지 ~라는 거야 (부연 설명)" },
-          { en: "essential / optional", ko: "필수적인 / 선택적인" }
-        ],
-        note: "내 의견의 핵심 이유를 차분하게 덧붙일 때 'It's just that ~'으로 문장을 열 수 있습니다."
-      },
-      {
-        id: 80,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "다만 능동적인 거라기보다는 수동적인 거라는 거야.",
-        en: "It's just that it's passive rather than active.",
-        keyVocab: [
-          { en: "passive / active", ko: "수동적인 / 능동적인" }
-        ],
-        note: "반대 개념인 'passive'와 'active'를 나란히 배치해 성격을 분명하게 대비시킨 문장입니다."
-      },
-      {
-        id: 81,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "이 빠르게 돌아가는 사회 속에서 재충전하고 삶의 질을 높이는 데 도움이 돼.",
-        en: "It helps them recharge and improve their well-being in this fast-paced society.",
-        keyVocab: [
-          { en: "recharge", ko: "재충전하다" },
-          { en: "well-being", ko: "삶의 질, 웰빙, 심신의 건강" },
-          { en: "fast-paced society", ko: "빠르게 돌아가는 현대 사회" }
-        ],
-        note: "동사 'help'는 목적어 뒤에 동사원형('recharge', 'improve')을 바로 이어 쓸 수 있습니다."
-      },
-      {
-        id: 82,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "능동적인 참여가 필요하지 않아.",
-        en: "It doesn't involve active participation.",
-        keyVocab: [
-          { en: "involve ~", ko: "~을 수반하다, 필요로 하다" },
-          { en: "active participation", ko: "능동적인 참여" }
-        ],
-        note: "어떤 활동에 특정 요소가 포함되거나 요구된다고 할 때 'involve'를 쓰면 격식 있고 명확합니다."
-      },
-      {
-        id: 83,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "너는 데이팅 앱 프로필에 어떤 취미를 써놔?",
-        en: "What hobbies do you mention in your dating profile?",
-        keyVocab: [
-          { en: "mention", ko: "언급하다, 적어두다" },
-          { en: "dating profile", ko: "데이팅 앱 프로필" }
-        ],
-        note: "프로필이나 자기소개서에 어떤 내용을 적어두는지 물을 때 'write' 대신 'mention'을 자주 씁니다."
-      },
-      {
-        id: 84,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "나는 캠핑하고 암벽등반하는 걸 정말 좋아해.",
-        en: "I love going camping and rock climbing.",
-        keyVocab: [
-          { en: "go camping", ko: "캠핑 가다" },
-          { en: "rock climbing", ko: "암벽 등반" }
-        ],
-        note: "야외 활동·취미를 말할 때는 'go + ~ing' 형태가 기본입니다."
-      },
-      {
-        id: 85,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "나는 명상하고 그냥 편하게 쉬는 걸 정말 좋아해.",
-        en: "I love meditating and chilling.",
-        keyVocab: [
-          { en: "meditate", ko: "명상하다" },
-          { en: "chill", ko: "아무것도 안 하고 편하게 쉬다" }
-        ],
-        note: "집이나 카페 등에서 느긋하게 쉬며 긴장을 푸는 것을 일상 회화에서는 'chill'이라고 표현합니다."
-      },
-      {
-        id: 86,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "나 너무 기대돼!",
-        en: "I'm so looking forward to it!",
-        keyVocab: [
-          { en: "look forward to ~", ko: "~을 몹시 기대하다, 고대하다" }
-        ],
-        note: "다가오는 여행이나 이벤트를 앞두고 설레는 마음을 표현할 때 가장 많이 쓰는 구문입니다."
-      },
-      {
-        id: 87,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "호텔에 비해 펜션은 장기 체류에 더 이상적이야.",
-        en: "Compared to hotels, vacation rentals are more ideal for long-term stays.",
-        keyVocab: [
-          { en: "compared to ~", ko: "~와 비교해서, ~에 비해" },
-          { en: "vacation rental", ko: "휴가용 숙소, 펜션/에어비앤비" },
-          { en: "long-term stay", ko: "장기 체류/숙박" }
-        ],
-        note: "한국어의 '펜션'이나 에어비앤비 같은 단독·휴가용 임대 숙소를 영어에서는 'vacation rental'로 표현합니다."
-      },
-      {
-        id: 88,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "호텔에 비해 펜션은 부엌이 있고 공간도 더 넓어.",
-        en: "Compared to hotels, vacation rentals offer a kitchen and more space.",
-        keyVocab: [
-          { en: "offer a kitchen", ko: "주방을 제공하다/갖추고 있다" }
-        ],
-        note: "숙소의 장점이나 편의 시설을 설명할 때 동사 'offer'가 매우 자연스럽게 쓰입니다."
-      },
-      {
-        id: 89,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "펜션에 비해 호텔은 더 편안해.",
-        en: "Compared to vacation rentals, hotels are more comfortable.",
-        keyVocab: [
-          { en: "comfortable", ko: "편안한, 쾌적한" }
-        ],
-        note: "'Compared to A, B ~' 패턴으로 두 가지 선택지의 장단점을 균형 있게 비교할 수 있습니다."
-      },
-      {
-        id: 90,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "펜션에 비해 호텔은 청소 서비스를 제공해.",
-        en: "Compared to vacation rentals, hotels offer cleaning service.",
-        keyVocab: [
-          { en: "cleaning service", ko: "객실 청소 서비스" }
-        ],
-        note: "호텔 숙박의 대표적인 편의 요소인 하우스키핑/청소 서비스를 강조하는 문장입니다."
-      },
-      {
-        id: 91,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "편리함을 따지면, 난 펜션 쪽으로 마음이 기울고 있어.",
-        en: "When it comes down to convenience, I'm leaning towards a vacation rental.",
-        keyVocab: [
-          { en: "when it comes down to ~", ko: "결국 ~을 따져보면, ~이 기준이라면" },
-          { en: "lean towards ~", ko: "~ 쪽으로 마음이 기울다" }
-        ],
-        note: "아직 완전히 확정하진 않았지만 특정 선택지에 더 끌릴 때 'I'm leaning towards ~'를 사용합니다."
-      },
-      {
-        id: 92,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "편안함을 따지면, 난 호텔 쪽으로 마음이 기울고 있어.",
-        en: "When it comes down to comfort, I'm leaning towards a hotel.",
-        keyVocab: [
-          { en: "comfort", ko: "편안함, 안락함" }
-        ],
-        note: "기준 단어('comfort', 'convenience', 'price')만 바꿔 다양한 상황의 선호도를 말할 수 있습니다."
-      },
-      {
-        id: 93,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "넌 어느 쪽으로 마음이 기울고 있어? 호텔 아니면 펜션?",
-        en: "Which are you leaning towards, a hotel or a vacation rental?",
-        keyVocab: [
-          { en: "Which are you leaning towards?", ko: "어느 쪽으로 마음이 더 기울어?" }
-        ],
-        note: "둘 중 하나를 고르는 상황에서 상대방의 의중을 부드럽게 묻는 질문입니다."
-      },
-      {
-        id: 94,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "그래서, 호텔이랑 펜션 중에 네 생각은 어때?",
-        en: "So, what's your take on hotels versus vacation rentals?",
-        keyVocab: [
-          { en: "what's your take on ~?", ko: "~에 대한 네 생각/견해는 어때?" }
-        ],
-        note: "'What do you think about ~?'을 더 세련되고 원어민스럽게 바꾼 표현이 'What's your take on ~?'입니다."
-      },
-      {
-        id: 95,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "우리 여행이 너무 기다려져!",
-        en: "I can't wait for our trip!",
-        keyVocab: [
-          { en: "can't wait for ~", ko: "~가 너무 기다려진다 (기대감 폭발)" }
-        ],
-        note: "'I'm so looking forward to ~'보다 더 신나고 들뜬 감정을 직접적으로 표현합니다."
-      },
-      {
-        id: 96,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "호스텔에 비해 호텔은 더 편안해.",
-        en: "Compared to hostels, hotels are more comfortable.",
-        keyVocab: [
-          { en: "hostel", ko: "호스텔 (다인실 위주의 저렴한 숙소)" }
-        ],
-        note: "여행 숙소 유형(hostel, hotel, vacation rental)을 비교하며 형용사를 조합해 보는 문장입니다."
-      },
-      {
-        id: 97,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "호스텔에 비해 펜션은 더 넓어.",
-        en: "Compared to hostels, vacation rentals are more spacious.",
-        keyVocab: [
-          { en: "spacious", ko: "공간이 넓은, 널찍한" }
-        ],
-        note: "실내 공간이 여유롭고 넓다는 뜻으로 'big'보다 'spacious'가 훨씬 정확하고 자연스럽습니다."
-      },
-      {
-        id: 98,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "가격을 따지면, 난 호스텔 쪽으로 마음이 기울고 있어.",
-        en: "When it comes down to price, I'm leaning towards a hostel.",
-        keyVocab: [
-          { en: "when it comes down to price", ko: "가격을 기준으로 따지자면" }
-        ],
-        note: "가성비와 예산을 최우선으로 고려해 숙소를 고를 때 활용하기 좋은 문장입니다."
-      },
-      {
-        id: 99,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "과잉 관광이 진짜 심각해!",
-        en: "Overtourism is so real!",
-        keyVocab: [
-          { en: "overtourism", ko: "과잉 관광 (수용 한도를 넘은 관광객 유입)" },
-          { en: "is so real", ko: "진짜 심각하다, 정말 피부로 와닿는다" }
-        ],
-        note: "어떤 사회 현상이나 문제가 과장이 아니라 실제로 심각할 때 '~ is so real!'이라는 구어 표현을 씁니다."
-      },
-      {
-        id: 100,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "가장 큰 문제 중 하나는 관광지에 사람이 너무 붐비는 거야.",
-        en: "One of the main challenges is overcrowding in tourist areas.",
-        keyVocab: [
-          { en: "main challenge", ko: "주요 문제/과제" },
-          { en: "overcrowding", ko: "과밀화, 지나치게 붐빔" }
-        ],
-        note: "'problem' 대신 'challenge'를 쓰면 문제점과 해결 과제를 조금 더 객관적이고 차분하게 짚어낼 수 있습니다."
-      },
-      {
-        id: 101,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "가장 큰 문제 중 하나는 환경에 미치는 영향이야.",
-        en: "One of the main challenges is environmental impact.",
-        keyVocab: [
-          { en: "environmental impact", ko: "환경적 영향, 환경에 미치는 악영향" }
-        ],
-        note: "관광이나 산업 등 다양한 주제의 이슈를 논할 때 자주 쓰이는 핵심 명사구입니다."
-      },
-      {
-        id: 102,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "내가 본 바로는 이것 때문에 삶의 질이 떨어졌어.",
-        en: "From what I've seen, this has reduced quality of life.",
-        keyVocab: [
-          { en: "from what I've seen", ko: "내가 직접 본 바로는" },
-          { en: "quality of life", ko: "삶의 질" }
-        ],
-        note: "개인적인 관찰을 근거로 현상의 결과를 말할 때 'From what I've seen'으로 시작하면 설득력이 높아집니다."
-      },
-      {
-        id: 103,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "내가 본 바로는 이것 때문에 생활비가 올랐어.",
-        en: "From what I've seen, this has increased cost of living.",
-        keyVocab: [
-          { en: "cost of living", ko: "생활비, 물가" }
-        ],
-        note: "임대료와 식비 등을 포함한 전반적인 생활 비용을 영어에서는 'cost of living'이라고 합니다."
-      },
-      {
-        id: 104,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "지방 당국이 공공 인프라를 개선하려고 노력하고 있어.",
-        en: "Local authorities are trying to improve public infrastructure.",
-        keyVocab: [
-          { en: "local authorities", ko: "지방 자치 단체, 지방 당국" },
-          { en: "public infrastructure", ko: "대중교통·도로 등 공공 기반 시설" }
-        ],
-        note: "지역 문제를 해결하는 주체인 지자체를 가리킬 때 'local authorities' 또는 'local government'를 씁니다."
-      },
-      {
-        id: 105,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "지방 당국이 공공 인프라를 개선하려고 계획하고 있어.",
-        en: "Local authorities are planning to improve public infrastructure.",
-        keyVocab: [
-          { en: "plan to ~", ko: "~할 계획이다" }
-        ],
-        note: "진행 중인 노력('trying to')과 앞으로의 추진 계획('planning to')의 뉘앙스 차이를 비교해 보세요."
-      },
-      {
-        id: 106,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "잘됐으면 좋겠다!",
-        en: "Fingers crossed!",
-        keyVocab: [
-          { en: "Fingers crossed!", ko: "행운을 빌어! 잘되기를 바랄게!" }
-        ],
-        note: "검지와 중지를 교차하며 행운을 비는 제스처에서 유래한 관용 표현으로, 좋은 결과를 간절히 바랄 때 씁니다."
-      },
-      {
-        id: 107,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "내가 본 바로는 이것 때문에 경험의 질이 떨어졌어.",
-        en: "From what I've seen, this has reduced quality of the experience.",
-        keyVocab: [
-          { en: "quality of the experience", ko: "여행/체험 경험의 질" }
-        ],
-        note: "관광객이 너무 많아 본래의 즐거움을 느끼기 어려워진 상황을 정확히 표현합니다."
-      },
-      {
-        id: 108,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "과잉 관광 때문에 거기 가고 싶은지 잘 모르겠어.",
-        en: "I'm not sure if I wanna go there because of overtourism.",
-        keyVocab: [
-          { en: "I'm not sure if ~", ko: "~인지 잘 모르겠어" }
-        ],
-        note: "망설이는 이유를 'because of + 명사(overtourism)'로 간단하고 자연스럽게 붙였습니다."
-      },
-      {
-        id: 109,
-        category: "Travel",
-        categoryKo: "여행",
-        ko: "별거 아니야.",
-        en: "It's not a big deal.",
-        keyVocab: [
-          { en: "not a big deal", ko: "대수롭지 않은 일, 별일 아님" }
-        ],
-        note: "상대방이 걱정하거나 미안해할 때 '전혀 신경 쓸 일 아니야'라고 가볍게 넘겨주는 표현입니다."
-      },
-      {
-        id: 110,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "나는 사람들이 실내에서도 신발을 신는다는 사실이 당황스러웠어.",
-        en: "I was caught off guard by the fact that people leave their shoes on indoors.",
-        keyVocab: [
-          { en: "be caught off guard", ko: "방심하다 허를 찔리다, 당황하다" },
-          { en: "leave one's shoes on", ko: "신발을 벗지 않고 계속 신고 있다" }
-        ],
-        note: "예상치 못한 문화 차이 때문에 깜짝 놀랐을 때 'be surprised'보다 'be caught off guard'가 훨씬 생생합니다."
-      },
-      {
-        id: 111,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "나는 사람들이 저녁을 그렇게 늦게 먹는다는 사실이 당황스러웠어.",
-        en: "I was caught off guard by the fact that people eat dinner so late.",
-        keyVocab: [
-          { en: "by the fact that ~", ko: "~라는 사실 때문에" }
-        ],
-        note: "'the fact that + 완전한 문장' 구조를 이용하면 문장 전체를 명사처럼 전치사 'by' 뒤에 연결할 수 있습니다."
-      },
-      {
-        id: 112,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "나는 음료가 차가울 거라고 생각했어.",
-        en: "I assumed the drinks would be cold.",
-        keyVocab: [
-          { en: "assume", ko: "(당연히 그럴 거라) 추정하다, 생각하다" }
-        ],
-        note: "'assume'은 확실한 근거 없이 '당연히 ~일 거라고 지레짐작했다'는 뉘앙스를 담고 있어 문화 충격 이야기에 자주 씁니다."
-      },
-      {
-        id: 113,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "나는 식당이 시끄러울 거라고 생각했어.",
-        en: "I assumed the restaurant would be loud.",
-        keyVocab: [
-          { en: "loud", ko: "시끌벅적한, 시끄러운" }
-        ],
-        note: "주절 동사 'assumed'가 과거이므로 종속절의 시제도 일치시켜 'would be'를 사용했습니다."
-      },
-      {
-        id: 114,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "미국 사람들은 스몰 토크를 선호하지만, 여기 사람들은 어느 정도 거리를 두는 걸 더 선호해.",
-        en: "While people in the States prefer small talk, people here prefer some social distance.",
-        keyVocab: [
-          { en: "while ~", ko: "~인 반면에" },
-          { en: "social distance", ko: "타인과의 적당한 거리감" }
-        ],
-        note: "접속사 'While'을 문장 맨 앞에 두면 두 지역이나 문화의 대조가 단번에 들어옵니다."
-      },
-      {
-        id: 115,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "미국 사람들은 인사할 때 포옹을 선호하지만, 여기 사람들은 손 흔드는 걸 더 선호해.",
-        en: "While people in the States prefer hugging as greetings, people here prefer waving.",
-        keyVocab: [
-          { en: "hugging as greetings", ko: "인사 방식으로 포옹하는 것" },
-          { en: "waving", ko: "손 흔들어 인사하기" }
-        ],
-        note: "동사 'prefer' 뒤에 동명사('hugging', 'waving')를 대칭으로 맞춰 리듬감을 살렸습니다."
-      },
-      {
-        id: 116,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "돌이켜보니 정말 시야가 넓어지는 경험이었어.",
-        en: "Looking back, it was an eye-opening experience.",
-        keyVocab: [
-          { en: "looking back", ko: "돌이켜보면, 회상해 보면" },
-          { en: "eye-opening", ko: "눈이 번쩍 뜨이는, 시야를 넓혀주는" }
-        ],
-        note: "낯선 경험이 끝난 뒤 과거를 돌아보며 의미를 짚을 때 'Looking back,'으로 문장을 시작해 보세요."
-      },
-      {
-        id: 117,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "돌이켜보니 정말 값진 배움의 경험이었어.",
-        en: "Looking back, it was a valuable learning experience.",
-        keyVocab: [
-          { en: "valuable", ko: "가치 있는, 값진" }
-        ],
-        note: "당황스럽거나 힘들었던 일이라도 결국 값진 배움이었다고 마무리할 때 좋은 문장입니다."
-      },
-      {
-        id: 118,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "나는 사람들이 서로 인사하는 방식이 당황스러웠어.",
-        en: "I was caught off guard by how people greet each other.",
-        keyVocab: [
-          { en: "how people greet each other", ko: "사람들이 서로 인사하는 방식" }
-        ],
-        note: "전치사 'by' 뒤에 간접의문문 'how + 주어 + 동사'를 붙여 '~하는 방식에'라는 뜻을 만들었습니다."
-      },
-      {
-        id: 119,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "나는 팁 문화가 당황스러웠어.",
-        en: "I was caught off guard by the tipping culture.",
-        keyVocab: [
-          { en: "tipping culture", ko: "팁(봉사료)을 주는 문화" }
-        ],
-        note: "외국 여행에서 가장 흔히 겪는 문화 차이 중 하나인 팁 문화를 간단하게 언급하는 표현입니다."
-      },
-      {
-        id: 120,
-        category: "Culture",
-        categoryKo: "문화 차이",
-        ko: "돌이켜보니 정말 진정한 현지 경험이었어.",
-        en: "Looking back, it was an authentic local experience.",
-        keyVocab: [
-          { en: "authentic", ko: "진정한, 진짜 현지의" }
-        ],
-        note: "관광객용으로 꾸며진 것이 아닌 진짜 로컬 문화를 체험했을 때 'authentic'이라는 형용사를 씁니다."
-      },
-      {
-        id: 121,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "그 리부트에서 뭐가 잘못된 거야?",
-        en: "What went wrong with that reboot?",
-        keyVocab: [
-          { en: "go wrong with ~", ko: "~에 문제가 생기다, 잘못되다" }
-        ],
-        note: "기대했던 작품이나 프로젝트가 왜 망했는지 원인을 물어볼 때 'What went wrong?'을 씁니다."
-      },
-      {
-        id: 122,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "그 리부트가 왜 별로였어?",
-        en: "What made it a bad reboot?",
-        keyVocab: [
-          { en: "What made it ~?", ko: "무엇 때문에 그게 ~하게 된 거야?" }
-        ],
-        note: "'Why was it bad?'보다 구체적인 실패 요인을 묻는 세련된 질문 형태입니다."
-      },
-      {
-        id: 123,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "내 관점에서는, 리부트는 향수를 불러일으켜 기성 관객층을 끌어모으는 정말 좋은 방법이야.",
-        en: "From my point of view, reboots are a great way to attract older audiences through nostalgia.",
-        keyVocab: [
-          { en: "attract older audiences", ko: "기성 관객층을 끌어모으다" },
-          { en: "through nostalgia", ko: "향수를 자극함으로써" }
-        ],
-        note: "'nostalgia'는 옛 시절에 대한 그리움과 향수를 뜻하는 핵심 미디어 어휘입니다."
-      },
-      {
-        id: 124,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "내 관점에서는, 리부트는 재해석을 통해 젊은 관객층을 끌어모으는 정말 좋은 방법이야.",
-        en: "From my point of view, reboots are a great way to attract younger audiences through reimagination.",
-        keyVocab: [
-          { en: "through reimagination", ko: "재해석·재창조를 통해" }
-        ],
-        note: "'reimagination'은 기존 원작을 현대적 감각으로 새롭게 다시 그려내는 '재해석'을 뜻합니다."
-      },
-      {
-        id: 125,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "내 관점에서는, 리부트는 종종 독창성이 부족해.",
-        en: "From my point of view, reboots often lack originality.",
-        keyVocab: [
-          { en: "lack originality", ko: "독창성이 부족하다" }
-        ],
-        note: "'lack'은 전치사 'of' 없이 바로 목적어('originality')를 받는 타동사로도 자주 쓰입니다."
-      },
-      {
-        id: 126,
-        category: "Reboots",
-        categoryKo: "리부트",
-        ko: "비즈니스 관점에서는, 리부트는 기성 관객층과 젊은 관객층 모두를 끌어모으는 정말 좋은 방법이야.",
-        en: "From a business point of view, reboots are a great way to attract both older and younger audiences.",
-        keyVocab: [
-          { en: "from a business point of view", ko: "비즈니스 관점에서 보면" },
-          { en: "both A and B", ko: "A와 B 둘 다" }
-        ],
-        note: "개인 의견('From my point of view') 대신 특정 시각('From a business point of view')을 제시하며 논점을 확장할 수 있습니다."
-      },
-      {
-        id: 127,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "왜 더빙을 선호해?",
-        en: "Why do you prefer dubbing?",
-        keyVocab: [
-          { en: "prefer", ko: "더 선호하다" }
-        ],
-        note: "상대방의 시청 취향에 대해 이유를 간단히 물어보는 질문입니다."
-      },
-      {
-        id: 128,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "나도 같은 생각이야!",
-        en: "I feel the same way!",
-        keyVocab: [
-          { en: "feel the same way", ko: "나도 똑같이 느끼다, 동감하다" }
-        ],
-        note: "'I agree'보다 훨씬 공감 어린 뉘앙스로 동의할 때 쓰는 회화 표현입니다."
-      },
-      {
-        id: 129,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "무슨 말인지 알겠는데, 나는 자막을 선호해.",
-        en: "I hear you, but I prefer subtitles.",
-        keyVocab: [
-          { en: "I hear you, but ~", ko: "네 말이 무슨 뜻인지 알겠는데, ~" }
-        ],
-        note: "상대의 의견을 먼저 인정한 뒤 내 다른 취향을 부드럽게 밝힐 때 'I hear you, but ~'가 매우 유용합니다."
-      },
-      {
-        id: 130,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "내 경험상, 더빙은 목소리를 바꿔서 몰입감이 떨어지게 만들어.",
-        en: "In my experience, dubbing makes it less immersive by swapping the voice.",
-        keyVocab: [
-          { en: "less immersive", ko: "몰입감이 떨어지는" },
-          { en: "swap the voice", ko: "목소리를 교체하다/바꾸다" }
-        ],
-        note: "'make + 목적어 + 형용사(less immersive)' 구문으로 더빙이 시청 경험에 미치는 영향을 설명합니다."
-      },
-      {
-        id: 131,
-        category: "Dubbing",
-        categoryKo: "더빙",
-        ko: "내 경험상, 더빙은 목소리를 바꿔서 시각적인 부분에 더 집중하게 도와줘.",
-        en: "In my experience, dubbing helps me focus on the visuals by swapping the voice.",
-        keyVocab: [
-          { en: "focus on the visuals", ko: "영상미/시각적 요소에 집중하다" }
-        ],
-        note: "자막을 읽느라 화면을 놓치지 않고 영상 자체에 집중할 수 있다는 더빙의 장점을 말할 때 씁니다."
-      },
-      {
-        id: 132,
-        category: "Subtitles",
-        categoryKo: "자막",
-        ko: "내 경험상, 자막은 멀티태스킹을 해야 해서 몰입감이 떨어지게 만들어.",
-        en: "In my experience, subtitles make it less immersive because I have to multitask.",
-        keyVocab: [
-          { en: "multitask", ko: "동시에 여러 가지 일을 하다 (화면 보기 + 자막 읽기)" }
-        ],
-        note: "자막을 읽으면서 동시에 화면 연기를 따라가야 하는 부담을 'multitask'로 재치 있게 표현했습니다."
-      },
-      {
-        id: 133,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "너무 많이 스크롤하면 직장에서 제 집중력이 떨어져요.",
-        en: "Scrolling too much ruins my focus at work.",
-        keyVocab: [
-          { en: "scroll too much", ko: "화면/피드를 너무 많이 스크롤하다" },
-          { en: "ruin one's focus", ko: "집중력을 망치다, 떨어뜨리다" }
-        ],
-        note: "동명사구 'Scrolling too much'를 주어로 두고, 강한 영향력을 나타낼 때 동사 'ruin'을 써서 집중력이 망가지는 느낌을 강조합니다."
-      },
-      {
-        id: 134,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "스크롤하는 시간을 제한해서 디지털 디톡스를 하는 게 좋겠어.",
-        en: "You'd better do a digital detox by limiting your scrolling time.",
-        keyVocab: [
-          { en: "had better ~", ko: "~하는 게 좋겠어 (강한 조언/권고)" },
-          { en: "do a digital detox", ko: "디지털 디톡스를 하다" },
-          { en: "limit ~ing time", ko: "~하는 시간을 제한하다" }
-        ],
-        note: "수단이나 방법을 덧붙일 때 전치사 'by + 동명사(-ing)' 구문을 활용하면 한 문장으로 간결하게 표현할 수 있습니다."
-      },
-      {
-        id: 135,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "이번 주말에 우리 소셜 미디어 디톡스를 해보자.",
-        en: "We should do a social media detox this weekend.",
-        keyVocab: [
-          { en: "social media detox", ko: "SNS 잠시 끊기, 소셜 미디어 디톡스" }
-        ],
-        note: "특정 대상을 잠시 끊고 쉬어가는 것을 'do a ~ detox' 패턴으로 다양하게 응용할 수 있습니다."
-      },
-      {
-        id: 136,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "너무 오래 스크롤하면 눈이 나빠져.",
-        en: "Scrolling too much time makes eyes get worse.",
-        keyVocab: [
-          { en: "make ~ get worse", ko: "~을 더 나빠지게/악화되게 만들다" }
-        ],
-        note: "사역동사 'make + 목적어 + get worse' 형태로 과도한 스마트폰 사용이 건강에 미치는 악영향을 표현한 연습 문장입니다."
-      },
-      {
-        id: 137,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "너무 오래 스크롤하면 그의 두통이 더 심해져.",
-        en: "Scrolling too much time makes his headaches get worse.",
-        keyVocab: [
-          { en: "headache", ko: "두통" },
-          { en: "get worse", ko: "더 심해지다, 악화되다" }
-        ],
-        note: "증상이 반복적으로 나타날 때는 복수형 'headaches'를 자연스럽게 사용합니다."
-      },
-      {
-        id: 138,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "너무 오래 스크롤하면 그들의 수면이 더 나빠져요.",
-        en: "Scrolling too much time makes their sleep get worse.",
-        keyVocab: [
-          { en: "sleep", ko: "수면, 잠" }
-        ],
-        note: "'sleep'은 셀 수 없는 명사로 취급되어 단수 형태 그대로 쓰며, 목적어에 따라 소유격만 바꿔 반복 연습할 수 있습니다."
-      },
-      {
-        id: 139,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "너무 오래 스크롤하면 내 불안감이 더 심해져.",
-        en: "Scrolling too much time makes my anxiety get worse.",
-        keyVocab: [
-          { en: "anxiety", ko: "불안, 불안감" }
-        ],
-        note: "신체적 증상뿐 아니라 'anxiety(불안감)' 같은 심리적 상태에도 'get worse' 표현을 그대로 적용할 수 있습니다."
-      },
-      {
-        id: 140,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "물론이지, 나는 항상 휴대폰을 스크롤하면서 휴식을 취해.",
-        en: "Of course, I always take a break while scrolling on my phone.",
-        keyVocab: [
-          { en: "take a break", ko: "휴식을 취하다" },
-          { en: "while ~ing", ko: "~하는 동안에" }
-        ],
-        note: "접속사 'while' 뒤에 'I am'을 생략하고 바로 현재분사 'scrolling'을 연결해 문장을 간결하게 줄였습니다."
-      },
-      {
-        id: 141,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "부모는 아이들의 비디오 게임 사용을 제한할 수 있습니다.",
-        en: "Parents can limit kids' use of video games.",
-        keyVocab: [
-          { en: "limit ~'s use of ...", ko: "~의 ... 사용을 제한하다" },
-          { en: "video games", ko: "비디오 게임" }
-        ],
-        note: "복수 명사 'kids'의 소유격은 어포스트로피만 붙여 'kids''로 표기합니다."
-      },
-      {
-        id: 142,
-        category: "Digital",
-        categoryKo: "디지털 습관",
-        ko: "나는 아이들이 SNS를 하는 게 우려돼.",
-        en: "I'm concerned about kids on social media.",
-        keyVocab: [
-          { en: "be concerned about ~", ko: "~에 대해 우려하다, 걱정스럽다" },
-          { en: "on social media", ko: "SNS를 사용하는 / SNS 상의" }
-        ],
-        note: "'I worry about ~'보다 조금 더 차분하고 신중하게 걱정이나 우려를 드러낼 때 'I'm concerned about ~'를 씁니다."
-      },
-      {
-        id: 143,
-        category: "Hobbies",
-        categoryKo: "취미 · 일상",
-        ko: "그녀는 이번 달에 설탕 끊기를 하기로 결심했다.",
-        en: "She decided to do a sugar detox this month.",
-        keyVocab: [
-          { en: "decide to ~", ko: "~하기로 결심하다" },
-          { en: "sugar detox", ko: "설탕(당류) 끊기, 저당 식단 실천" }
-        ],
-        note: "디지털 기기뿐만 아니라 설탕('sugar detox')이나 카페인 등 생활 습관 관리에도 'do a ~ detox'가 널리 쓰입니다."
-      },
-      {
-        id: 144,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "나는 큰 프로젝트에 압도당해.",
-        en: "I get overwhelmed by big projects.",
-        keyVocab: [
-          { en: "get overwhelmed by ~", ko: "~에 압도당하다, 막막함을 느끼다" }
-        ],
-        note: "해야 할 일이 너무 많아 부담감이나 막막함을 느낄 때 'overwhelmed'라는 형용사를 아주 자주 씁니다."
-      },
-      {
-        id: 145,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "나는 쉽게 집중이 흐트러져.",
-        en: "I get distracted easily.",
-        keyVocab: [
-          { en: "get distracted", ko: "주의가 산만해지다, 집중이 흐트러지다" }
-        ],
-        note: "집중을 못 하는 상태를 말할 때 'I can't focus'와 함께 'I get distracted easily'도 원어민이 즐겨 쓰는 표현입니다."
-      },
-      {
-        id: 146,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "프로젝트를 작은 단위로 나누면 보통 도움이 돼.",
-        en: "Breaking projects into smaller tasks usually helps.",
-        keyVocab: [
-          { en: "break A into B", ko: "A를 B로 나누다/쪼개다" },
-          { en: "smaller tasks", ko: "더 작은 단위의 작업들" }
-        ],
-        note: "동명사구 'Breaking projects into smaller tasks'가 단수 주어 역할을 하므로 동사 'helps'에 '-s'를 붙입니다."
-      },
-      {
-        id: 147,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "타이머를 사용하면 보통 도움이 돼.",
-        en: "Using a timer usually helps.",
-        keyVocab: [
-          { en: "use a timer", ko: "타이머를 사용하다" },
-          { en: "usually helps", ko: "보통 도움이 된다" }
-        ],
-        note: "뽀모도로 기법처럼 집중력 관리 팁을 제안할 때 '~ usually helps.' 패턴을 간단하게 활용할 수 있습니다."
-      },
-      {
-        id: 148,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "집중만 할 수 있다면, 나는 소설을 쓰겠어.",
-        en: "If I could focus I would write a novel.",
-        keyVocab: [
-          { en: "If I could ~, I would ...", ko: "만약 ~할 수 있다면, ...할 텐데 (가정법 과거)" },
-          { en: "write a novel", ko: "소설을 쓰다" }
-        ],
-        note: "현재 상황과 다른 소망이나 가정을 말할 때 'If + 과거형(could), 주어 + would + 동사원형' 가정법 구문을 씁니다."
-      },
-      {
-        id: 149,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "집중만 할 수 있다면, 나는 코딩을 배우겠어.",
-        en: "If I could focus I would learn how to code.",
-        keyVocab: [
-          { en: "learn how to ~", ko: "~하는 법을 배우다" },
-          { en: "code", ko: "코딩하다, 프로그래밍하다" }
-        ],
-        note: "구체적인 기술 습득을 말할 때 'learn to code' 또는 'learn how to code' 모두 자연스럽게 쓰입니다."
-      },
-      {
-        id: 150,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "직장에서 일상적인 반복 업무를 자동화하는 걸 생각하고 있어.",
-        en: "I'm thinking about automating daily routines at my work.",
-        keyVocab: [
-          { en: "think about ~ing", ko: "~하는 것을 고려하다/생각 중이다" },
-          { en: "automate daily routines", ko: "일상 반복 업무를 자동화하다" },
-          { en: "at my work", ko: "내 직장에서" }
-        ],
-        note: "'thinking about' 뒤에는 명사형(-tion)보다 동명사('automating')를 쓰는 것이 자연스럽고, 장소를 말할 때는 'in'보다 'at'을 써서 'at my work'로 표현합니다."
-      },
-      {
-        id: 151,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "요즘 도통 집중이 안 된다고 느낄 때가 있어?",
-        en: "Do you ever feel like you just can't focus these days?",
-        keyVocab: [
-          { en: "Do you ever feel like ~?", ko: "가끔 ~처럼 느껴질 때가 있어?" },
-          { en: "these days", ko: "요즘, 요새" }
-        ],
-        note: "상대방에게 공감이나 경험을 물을 때 'Do you ever feel like ~?'로 시작하면 자연스럽게 대화가 열립니다."
-      },
-      {
-        id: 152,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "알림과 이메일이 계속 내 집중을 흐트러뜨려.",
-        en: "Notifications and emails constantly pull me away.",
-        keyVocab: [
-          { en: "constantly", ko: "끊임없이, 계속해서" },
-          { en: "pull ~ away", ko: "~을 떼어놓다, 집중에서 끌어내다" }
-        ],
-        note: "하던 일에서 주의를 빼앗아 다른 곳으로 끌고 간다는 생생한 느낌을 동사구 'pull me away'로 살렸습니다."
-      },
-      {
-        id: 153,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "나는 알림을 꺼두고 짧은 시간 단위로 끊어서 일하기도 해.",
-        en: "I also silence notifications and work in short, timed sessions.",
-        keyVocab: [
-          { en: "silence notifications", ko: "알림을 무음으로 하다/꺼두다" },
-          { en: "short, timed sessions", ko: "시간을 정해둔 짧은 작업 단위" }
-        ],
-        note: "집중 환경을 만들기 위해 알림을 꺼두는 것을 'turn off' 외에 'silence notifications'라고도 자주 표현합니다."
-      },
-      {
-        id: 154,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "요즘 워라밸을 더 잘 맞추려고 노력하고 있어.",
-        en: "I've been trying to build better work-life balance lately.",
-        keyVocab: [
-          { en: "have been trying to ~", ko: "요즘 계속 ~하려고 노력 중이다" },
-          { en: "work-life balance", ko: "일과 삶의 균형 (워라밸)" }
-        ],
-        note: "최근부터 지금까지 꾸준히 이어온 노력을 말할 때 현재완료진행형 'I've been trying to ~'와 부사 'lately'가 잘 어울립니다."
-      },
-      {
-        id: 155,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "나는 매일 아침 출근 전에 산책하면서 생각을 정리해.",
-        en: "I go for a walk every morning before work to clear my mind.",
-        keyVocab: [
-          { en: "go for a walk", ko: "산책하러 가다" },
-          { en: "clear one's mind", ko: "머리를 식히다, 생각을 정리하다" }
-        ],
-        note: "복잡한 머릿속을 비우고 생각을 정리한다는 뜻으로 'clear my mind'를 자주 사용합니다."
-      },
-      {
-        id: 156,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "솔직히, 나는 압도당하는 느낌이 들 때 할 일을 많이 미루게 돼.",
-        en: "Honestly, I procrastinate a lot when I'm overwhelmed.",
-        keyVocab: [
-          { en: "procrastinate", ko: "할 일을 미루다, 꾸물거리다" },
-          { en: "overwhelmed", ko: "압도당한, 감당하기 벅찬" }
-        ],
-        note: "해야 할 일을 계속 뒤로 미루는 습관을 나타내는 핵심 동사가 'procrastinate'입니다."
-      },
-      {
-        id: 157,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "습관 트래커를 쓰는 게 할 일 관리하는 데 도움이 됐어.",
-        en: "Using a habit tracker has really helped me stay on top of things.",
-        keyVocab: [
-          { en: "habit tracker", ko: "습관 기록·관리 도구 (습관 트래커)" },
-          { en: "stay on top of things", ko: "일이나 상황을 놓치지 않고 잘 관리하다" }
-        ],
-        note: "'stay on top of things'는 밀린 일 없이 할 일을 주도적으로 챙기고 관리한다는 유용한 관용 표현입니다."
-      },
-      {
-        id: 158,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "새 직장을 시작했을 때 가면 증후군을 느꼈어.",
-        en: "I felt imposter syndrome when I started my new job.",
-        keyVocab: [
-          { en: "imposter syndrome", ko: "가면 증후군 (스스로 실력이 부족하다고 느끼는 심리)" }
-        ],
-        note: "자신의 성취를 운으로 돌리며 들킬까 불안해하는 심리를 영어에서는 'imposter syndrome'이라고 합니다."
-      },
-      {
-        id: 159,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "친구랑 얘기하니까 나만 그렇게 느끼는 게 아니라는 걸 알게 됐어.",
-        en: "Talking to a friend helped me realize I'm not alone in feeling that way.",
-        keyVocab: [
-          { en: "not alone in ~ing", ko: "~하는 건 나 혼자만이 아니다" },
-          { en: "feel that way", ko: "그렇게 느끼다" }
-        ],
-        note: "비슷한 고민을 다른 사람도 똑같이 겪고 있음을 깨달았을 때 'I'm not alone in ~ing' 표현이 따뜻하게 와닿습니다."
-      },
-      {
-        id: 160,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "막막할 때는 작은 발걸음부터 시작해 봐. 난 그게 늘 도움이 되더라.",
-        en: "If you're feeling stuck, just take small steps. That always helps me.",
-        keyVocab: [
-          { en: "feel stuck", ko: "앞이 막막하다, 꽉 막힌 기분이 들다" },
-          { en: "take small steps", ko: "작은 단계부터 시작하다" }
-        ],
-        note: "일이 진전되지 않고 제자리에 멈춘 것 같을 때 'feeling stuck'이라고 표현합니다."
-      },
-      {
-        id: 161,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "나는 포모도로 기법을 쓰고 있어 — 25분 집중, 5분 휴식.",
-        en: "I've been using the Pomodoro technique — 25 minutes of focus, 5 minutes break.",
-        keyVocab: [
-          { en: "Pomodoro technique", ko: "포모도로 기법 (25분 집중 + 5분 휴식 시간 관리법)" }
-        ],
-        note: "문장 뒤쪽에 대시(—)를 사용해 구체적인 방식('25 minutes of focus, 5 minutes break')을 덧붙였습니다."
-      },
-      {
-        id: 162,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "나는 내가 이미 성취한 걸 떠올리면서 동기부여를 유지해.",
-        en: "I remind myself of what I've already achieved to stay motivated.",
-        keyVocab: [
-          { en: "remind A of B", ko: "A에게 B를 상기시키다/떠올리게 하다" },
-          { en: "stay motivated", ko: "동기부여된 상태를 유지하다" }
-        ],
-        note: "자신에게 스스로 떠올리게 할 때는 재귀대명사 'myself'를 써서 'remind myself of ~' 형태로 말합니다."
-      },
-      {
-        id: 163,
-        category: "Productivity",
-        categoryKo: "생산성 · 집중",
-        ko: "자신을 너무 몰아붙이지 마 — 누구나 가끔은 흔들릴 수 있어.",
-        en: "Don't be too hard on yourself — everyone gets off track sometimes.",
-        keyVocab: [
-          { en: "be hard on oneself", ko: "스스로에게 지나치게 엄격하게 굴다, 자책하다" },
-          { en: "get off track", ko: "계획이나 본래 궤도에서 벗어나다, 흔들리다" }
-        ],
-        note: "실수하거나 계획대로 못 해서 자책하는 상대에게 'Don't be too hard on yourself.'는 가장 많이 쓰이는 위로 표현입니다."
-      },
-      {
-        id: 164,
-        category: "Business",
-        categoryKo: "회의 · 의견",
-        ko: "제가 여기서 한마디 해도 될까요?",
-        en: "Mind if I jump in here?",
-        keyVocab: [
-          { en: "Mind if I ~?", ko: "제가 ~해도 괜찮을까요?" },
-          { en: "jump in", ko: "(대화나 회의에) 끼어들다, 한마디 거들다" }
-        ],
-        note: "회의나 토론 흐름을 방해하지 않으면서 정중하고 자연스럽게 발언권을 요청할 때 쓰기 좋은 표현입니다."
-      },
-      {
-        id: 165,
-        category: "Business",
-        categoryKo: "회의 · 의견",
-        ko: "거기에 제가 조금 덧붙여도 될까요?",
-        en: "Can I add something to that?",
-        keyVocab: [
-          { en: "add something to ~", ko: "~에 내용을 조금 덧붙이다/보태다" }
-        ],
-        note: "앞선 사람의 발언에 동의하거나 보충 설명을 이어가고 싶을 때 부담 없이 쓸 수 있는 질문입니다."
-      },
-      {
-        id: 166,
-        category: "Business",
-        categoryKo: "회의 · 의견",
-        ko: "제 관점에서는 위험이 이익보다 큰 것 같습니다.",
-        en: "From my POV, the risks outweigh the benefits.",
-        keyVocab: [
-          { en: "From my POV (point of view)", ko: "제 관점에서는" },
-          { en: "outweigh", ko: "~보다 더 크다, 능가하다 (무게가 더 나가다)" }
-        ],
-        note: "비즈니스 회의에서 장단점을 저울질해 신중하게 반대나 우려 의견을 낼 때 'outweigh'가 아주 정확하게 쓰입니다."
-      },
-      {
-        id: 167,
-        category: "Business",
-        categoryKo: "회의 · 의견",
-        ko: "제 관점에서는 우리가 결정을 너무 서두르는 것 같습니다.",
-        en: "From my POV, we're rushing the decision.",
-        keyVocab: [
-          { en: "rush the decision", ko: "결정을 성급하게 서두르다" }
-        ],
-        note: "충분한 검토 없이 빠르게 결론을 내리려는 분위기를 부드럽게 환기할 때 활용하기 좋습니다."
-      },
-      {
-        id: 168,
-        category: "Business",
-        categoryKo: "회의 · 의견",
-        ko: "말씀하신 점은 이해하지만, 우리가 성급히 결론을 내리고 있는 것 같습니다.",
-        en: "I see your point, but we may be jumping to conclusions.",
-        keyVocab: [
-          { en: "I see your point, but ~", ko: "무슨 말씀인지 이해는 하지만, ~" },
-          { en: "jump to conclusions", ko: "성급히 결론을 내리다, 속단하다" }
-        ],
-        note: "상대 의견을 먼저 존중('I see your point')한 뒤 조동사 'may'를 더해 완곡하게 반론을 펴는 회의 핵심 표현입니다."
-      },
-      {
-        id: 169,
-        category: "Business",
-        categoryKo: "회의 · 의견",
-        ko: "말씀하신 점은 이해하지만, 저는 아직 완전히 납득되지 않습니다.",
-        en: "I see your point, but I'm still not fully convinced.",
-        keyVocab: [
-          { en: "be convinced", ko: "납득하다, 확신하다" },
-          { en: "not fully convinced", ko: "아직 완전히 납득되지는 않은" }
-        ],
-        note: "직설적으로 거절하거나 반박하는 대신 'I'm still not fully convinced.'라고 하면 정중하면서도 분명한 입장을 전달할 수 있습니다."
-      }
-    ];
+    // Apps Script Web App URL (set after deploying apps-script/Code.gs, or configure in-app via '연동 설정')
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxgq9NDE2CRVL9ym-NCemWj4-Lp82tbpbjpVXmgUnUwunqTzTSwWn3qefRlB2A_hEoWKw/exec";
+    const STORAGE_KEYS = {
+      apiUrl: "englishStudioApiUrl",
+      apiToken: "englishStudioApiToken",
+      cache: "englishStudioSentencesCache_v1",
+      bookmarks: "englishStudioBookmarks_v1"
+    };
+
+    // Dynamic sentences loaded from Google Sheets (no hardcoded sentences)
+    let SENTENCES = [];
 
     // APPLICATION STATE
+    let currentTab = "flashcard";
     let currentCategory = "all";
-    let activeList = [...SENTENCES];
+    let activeList = [];
     let currentIndex = 0;
     let isShuffled = false;
     let ttsRate = 1.0;
-    let bookmarkedIds = new Set();
+    let bookmarkedIds = new Set(loadSavedBookmarks());
     let stats = {
       completed: 0,
       totalAttempts: 0,
@@ -2622,6 +1165,89 @@
     let isListening = false;
     let isPlayingAll = false;
     let playAllIndex = 0;
+    let lastLoadStatus = 'idle'; // 'idle' | 'loading' | 'connected' | 'error' | 'setup'
+    let lastLoadError = '';
+
+    function loadSavedBookmarks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.bookmarks);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify([...bookmarkedIds]));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getApiUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEYS.apiUrl) || "").trim();
+      return saved || DEFAULT_APPS_SCRIPT_URL;
+    }
+
+    function getApiToken() {
+      return (localStorage.getItem(STORAGE_KEYS.apiToken) || "").trim();
+    }
+
+    function parseKeyVocabInput(raw) {
+      if (Array.isArray(raw)) {
+        return raw.filter(v => v && v.en).map(v => ({
+          en: String(v.en).trim(),
+          ko: String(v.ko || "").trim()
+        }));
+      }
+      const str = String(raw || "").trim();
+      if (!str) return [];
+      return str.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const idx = line.indexOf(":");
+        if (idx === -1) return { en: line, ko: "" };
+        return { en: line.slice(0, idx).trim(), ko: line.slice(idx + 1).trim() };
+      });
+    }
+
+    function normalizeSentenceItem(raw, idx) {
+      const category = String(raw.category || "General").trim();
+      const categoryKo = String(raw.categoryKo || category).trim();
+      const parsedId = Number(raw.id);
+      return {
+        id: !isNaN(parsedId) && parsedId > 0 ? parsedId : (idx + 1),
+        category: category,
+        categoryKo: categoryKo,
+        ko: String(raw.ko || "").trim(),
+        en: String(raw.en || "").trim(),
+        keyVocab: parseKeyVocabInput(raw.keyVocab),
+        note: String(raw.note || "").trim()
+      };
+    }
+
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.cache);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.sentences)) return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeCache(sentences, updatedAt) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({
+          updatedAt: updatedAt || new Date().toISOString(),
+          sentences: sentences
+        }));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
 
     // Initialize Web Speech Recognition
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2664,8 +1290,12 @@
 
     // TTS SPEECH SYNTHESIS HELPER
     function speakText(text, onComplete) {
+      if (!text) {
+        if (onComplete) onComplete();
+        return;
+      }
       if (!('speechSynthesis' in window)) {
-        showToast('이 브라우저는 음성 합성(TTS)을 지원하지 않습니다.');
+        showToast('이 브라우저는 음성 합성(TTS)을 지원하지 않아요.', '!');
         if (onComplete) onComplete();
         return;
       }
@@ -2701,7 +1331,6 @@
       if (!u) return 0;
       if (u === t) return 100;
 
-      // Word-level token comparison
       const uWords = u.split(" ");
       const tWords = t.split(" ");
 
@@ -2728,16 +1357,13 @@
       const tWords = targetStr.trim().split(/\s+/);
 
       const normalizedT = tWords.map(w => normalize(w));
-      const userHtml = uWords.map(w => {
+      return uWords.map(w => {
         const nw = normalize(w);
         if (normalizedT.includes(nw)) {
           return `<span class="text-[var(--accent-success)] font-semibold">${w}</span>`;
-        } else {
-          return `<span class="text-[var(--accent-danger)] underline decoration-[var(--accent-danger)]/60 font-semibold" title="불일치">${w}</span>`;
         }
+        return `<span class="text-[var(--accent-danger)] underline decoration-[var(--accent-danger)]/60 font-semibold" title="불일치">${w}</span>`;
       }).join(" ");
-
-      return userHtml;
     }
 
     // TOAST HELPER
@@ -2759,26 +1385,112 @@
       }, 2500);
     }
 
-    // FILTER CATEGORY
-    function setCategory(cat) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-        const match = btn.getAttribute('data-cat') === cat;
-        if (match) {
-          btn.className = "cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--chip-active-bg)] text-[var(--chip-active-text)] transition-colors duration-200";
-        } else {
-          btn.className = "cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200";
+    function showDataState(mode, errorDetail = '') {
+      const panel = document.getElementById('data-state-panel');
+      const loading = document.getElementById('state-loading');
+      const setup = document.getElementById('state-setup');
+      const error = document.getElementById('state-error');
+
+      loading.classList.add('hidden');
+      setup.classList.add('hidden');
+      error.classList.add('hidden');
+
+      if (!mode) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+      panel.classList.remove('hidden');
+
+      if (mode === 'loading') loading.classList.remove('hidden');
+      if (mode === 'setup') setup.classList.remove('hidden');
+      if (mode === 'error') {
+        document.getElementById('state-error-detail').textContent = errorDetail || '네트워크 또는 Apps Script 주소를 확인한 뒤 다시 시도해 주세요.';
+        error.classList.remove('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // DYNAMICALLY BUILD CATEGORY CHIPS FROM SENTENCES
+    function renderCategoryChips() {
+      const bar = document.getElementById('category-filter-bar');
+      const badge = document.getElementById('header-total-badge');
+      const subtitle = document.getElementById('header-subtitle');
+      const datalist = document.getElementById('category-key-options');
+
+      if (badge) badge.textContent = `${SENTENCES.length}문장`;
+
+      if (SENTENCES.length === 0) {
+        bar.innerHTML = `<span class="text-[13px] text-[var(--ink-tertiary)] px-1">불러온 카테고리가 여기에 표시돼요</span>`;
+        if (subtitle) subtitle.textContent = 'Google Sheets와 연동해 영어 핵심 문장을 연습해요';
+        if (datalist) datalist.innerHTML = '';
+        return;
+      }
+
+      const categoryMap = new Map();
+      SENTENCES.forEach(s => {
+        if (!categoryMap.has(s.category)) {
+          categoryMap.set(s.category, { key: s.category, label: s.categoryKo || s.category, count: 0 });
         }
+        categoryMap.get(s.category).count++;
       });
 
-      if (cat === "all") {
-        activeList = [...SENTENCES];
-      } else {
-        activeList = SENTENCES.filter(s => s.category === cat);
+      const categories = [...categoryMap.values()];
+      if (subtitle) {
+        subtitle.textContent = `${categories.map(c => c.label).join(' · ')} 핵심 문장을 연습해요`;
       }
+      if (datalist) {
+        datalist.innerHTML = categories.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.label)}</option>`).join('');
+      }
+
+      if (currentCategory !== 'all' && !categoryMap.has(currentCategory)) {
+        currentCategory = 'all';
+      }
+
+      const chipItems = [{ key: 'all', label: '전체', count: SENTENCES.length }, ...categories];
+      bar.innerHTML = chipItems.map(c => {
+        const active = c.key === currentCategory;
+        const cls = active
+          ? "cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--chip-active-bg)] text-[var(--chip-active-text)] transition-colors duration-200"
+          : "cat-filter-btn h-[34px] px-3.5 rounded-full text-[13px] font-semibold bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] transition-colors duration-200";
+        return `<button data-cat="${escapeHtml(c.key)}" class="${cls}">${escapeHtml(c.label)} (${c.count})</button>`;
+      }).join('');
+    }
+
+    function fisherYatesShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function rebuildActiveList() {
+      activeList = currentCategory === "all"
+        ? [...SENTENCES]
+        : SENTENCES.filter(s => s.category === currentCategory);
       if (isShuffled) {
         fisherYatesShuffle(activeList);
       }
+      if (currentIndex >= activeList.length) {
+        currentIndex = 0;
+      }
+    }
+
+    // FILTER CATEGORY
+    function setCategory(cat) {
+      currentCategory = cat;
+      renderCategoryChips();
+      rebuildActiveList();
       currentIndex = 0;
       updateUI();
       renderAllSentencesList();
@@ -2788,7 +1500,15 @@
 
     // UPDATE UI FOR CURRENT INDEX
     function updateUI() {
-      if (activeList.length === 0) return;
+      if (activeList.length === 0) {
+        document.getElementById('stat-total').textContent = '0';
+        document.getElementById('current-index-label').textContent = '문장 0 / 0';
+        document.getElementById('spk-index-label').textContent = '문장 0 / 0';
+        document.getElementById('fc-counter').textContent = '0 / 0';
+        document.getElementById('quiz-progress-bar').style.width = '0%';
+        return;
+      }
+
       const current = activeList[currentIndex];
 
       // Update Header Progress
@@ -2821,7 +1541,7 @@
         return w[0] + '_'.repeat(w.length - 1);
       }).join(' ');
       document.getElementById('hint-first-letter').textContent = firstLetterMask;
-      document.getElementById('hint-key-words').textContent = '주요 단어: ' + current.keyVocab.map(v => v.en).join(', ');
+      document.getElementById('hint-key-words').textContent = '주요 단어: ' + (current.keyVocab.map(v => v.en).join(', ') || '없음');
 
       // Speaking View elements
       document.getElementById('spk-badge-cat').textContent = current.categoryKo;
@@ -2839,16 +1559,16 @@
       document.getElementById('fc-counter').textContent = `${currentIndex + 1} / ${activeList.length}`;
       const fcVocab = document.getElementById('fc-keyvocab-list');
       fcVocab.innerHTML = current.keyVocab.map(v => `
-        <span class="px-2.5 py-1 rounded-[6px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary)] text-[12px] font-semibold">
-          ${v.en} <span class="text-[var(--ink-secondary)] font-normal">(${v.ko})</span>
+        <span class="px-2.5 py-1 rounded-[6px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] text-[12px] font-semibold">
+          ${escapeHtml(v.en)}${v.ko ? ` <span class="text-[var(--ink-secondary)] font-normal">(${escapeHtml(v.ko)})</span>` : ''}
         </span>
       `).join('');
-      // unflip card
       document.getElementById('fc-container').classList.remove('flipped');
     }
 
     // CHECK TYPING ANSWER
     function checkAnswer() {
+      if (activeList.length === 0) return;
       const current = activeList[currentIndex];
       const userText = document.getElementById('typing-input').value.trim();
 
@@ -2864,12 +1584,10 @@
       if (isPerfect) stats.correctCount++;
       stats.completed = Math.max(stats.completed, currentIndex + 1);
 
-      // Update Global Stats Header
       const acc = Math.round((stats.correctCount / stats.totalAttempts) * 100);
       document.getElementById('stat-accuracy').textContent = `${acc}%`;
       document.getElementById('stat-completed').textContent = stats.completed;
 
-      // Populate Feedback Panel
       const panel = document.getElementById('feedback-panel');
       const banner = document.getElementById('feedback-banner');
       const iconWrap = document.getElementById('feedback-icon-wrap');
@@ -2902,18 +1620,16 @@
       document.getElementById('diff-user-text').innerHTML = renderDiff(userText, current.en);
       document.getElementById('diff-target-text').textContent = current.en;
 
-      // Key Vocab Badges
       const vocabWrap = document.getElementById('feedback-vocab-list');
       vocabWrap.innerHTML = current.keyVocab.map(v => `
         <span class="px-2.5 py-1 rounded-[6px] bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] text-[12px] font-semibold">
-          <strong>${v.en}</strong>: ${v.ko}
+          <strong>${escapeHtml(v.en)}</strong>${v.ko ? `: ${escapeHtml(v.ko)}` : ''}
         </span>
       `).join('');
 
       document.getElementById('feedback-explanation').textContent = current.note;
       panel.classList.remove('hidden');
 
-      // Auto TTS on perfect
       if (isPerfect) {
         speakText(current.en);
       }
@@ -2921,6 +1637,7 @@
 
     // CHECK SPEAKING RESULT
     function checkSpeaking() {
+      if (activeList.length === 0) return;
       const current = activeList[currentIndex];
       const recognized = document.getElementById('spk-recognized-text').textContent.trim();
       if (!recognized || recognized.startsWith('마이크를 누르고')) {
@@ -2997,17 +1714,17 @@
         <div class="surface-card p-5 rounded-[20px] hover:bg-[var(--bg-hover)] transition-colors duration-200 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div class="space-y-2 flex-1">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-[6px] text-[11px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary)]">
-                ${item.categoryKo}
+              <span class="px-2 py-0.5 rounded-[6px] text-[11px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]">
+                ${escapeHtml(item.categoryKo)}
               </span>
               <span class="text-[12px] text-[var(--ink-tertiary)] font-medium tabular-nums">#${item.id}</span>
             </div>
-            <p class="text-[13px] text-[var(--ink-secondary)] font-medium">${item.ko}</p>
-            <p class="text-[16px] font-bold text-[var(--ink-primary)] tracking-[-0.01em]">${item.en}</p>
+            <p class="text-[13px] text-[var(--ink-secondary)] font-medium">${escapeHtml(item.ko)}</p>
+            <p class="text-[16px] font-bold text-[var(--ink-primary)] tracking-[-0.01em]">${escapeHtml(item.en)}</p>
             <div class="flex flex-wrap gap-1.5 pt-1">
               ${item.keyVocab.map(v => `
                 <span class="px-2 py-0.5 rounded-[6px] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] text-[12px]">
-                  <strong class="text-[var(--ink-primary)]">${v.en}</strong>: ${v.ko}
+                  <strong class="text-[var(--ink-primary)]">${escapeHtml(v.en)}</strong>${v.ko ? `: ${escapeHtml(v.ko)}` : ''}
                 </span>
               `).join('')}
             </div>
@@ -3016,7 +1733,7 @@
             <button onclick="speakItem(${item.id})" class="btn-press btn-secondary w-10 h-10 rounded-[12px] flex items-center justify-center" title="발음 듣기">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
             </button>
-            <button onclick="jumpToPractice(${item.id})" class="btn-press h-10 px-3.5 rounded-[12px] text-[13px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary)]">
+            <button onclick="jumpToPractice(${item.id})" class="btn-press h-10 px-3.5 rounded-[12px] text-[13px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]">
               연습하기
             </button>
           </div>
@@ -3042,8 +1759,89 @@
       updateUI();
     };
 
+    function updateConnectIndicators() {
+      const dot = document.getElementById('nav-connect-dot');
+      const badge = document.getElementById('connect-status-badge');
+      const meta = document.getElementById('connect-sync-meta');
+      const cached = readCache();
+      const apiUrl = getApiUrl();
+
+      if (meta) {
+        if (cached) {
+          meta.textContent = `로컬 캐시: ${cached.sentences.length}문장 (마지막 동기화: ${new Date(cached.updatedAt).toLocaleString('ko-KR')})`;
+        } else {
+          meta.textContent = '로컬 캐시 없음';
+        }
+      }
+
+      const isConnected = SENTENCES.length > 0 && lastLoadStatus !== 'error';
+      if (dot) {
+        if (isConnected) {
+          dot.className = 'w-2 h-2 rounded-full bg-[var(--accent-success)]';
+        } else if (lastLoadStatus === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-[var(--accent-danger)]';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-[var(--ink-disabled)]';
+        }
+      }
+
+      if (badge) {
+        if (lastLoadStatus === 'connected' || (SENTENCES.length > 0 && lastLoadStatus !== 'error')) {
+          badge.className = 'px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-success-weak)] text-[var(--accent-success)]';
+          badge.textContent = `연결됨 (${SENTENCES.length}문장)`;
+        } else if (lastLoadStatus === 'error') {
+          badge.className = 'px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-danger-weak)] text-[var(--accent-danger)]';
+          badge.textContent = '연결 오류';
+        } else if (!apiUrl) {
+          badge.className = 'px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--bg-subtle)] text-[var(--ink-secondary)]';
+          badge.textContent = '미연결';
+        } else {
+          badge.className = 'px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]';
+          badge.textContent = '대기 중';
+        }
+      }
+    }
+
+    function syncConnectView() {
+      const urlInput = document.getElementById('connect-api-url');
+      const tokenInput = document.getElementById('connect-api-token');
+      if (urlInput) {
+        urlInput.value = localStorage.getItem(STORAGE_KEYS.apiUrl) || DEFAULT_APPS_SCRIPT_URL;
+      }
+      if (tokenInput) {
+        tokenInput.value = localStorage.getItem(STORAGE_KEYS.apiToken) || '';
+      }
+      updateConnectIndicators();
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error('Clipboard API unavailable');
+        }
+        showToast(successMsg);
+      } catch (e) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('복사에 실패했어요. 직접 선택해서 복사해 주세요.', '!');
+        }
+      }
+    }
+
     // TAB SWITCHING
     function switchTab(tabName) {
+      currentTab = tabName;
       document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.nav-tab').forEach(el => {
         el.className = "nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5";
@@ -3054,6 +1852,21 @@
         activeBtn.className = "nav-tab px-3 py-1.5 rounded-[10px] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-1)] transition-all duration-200 flex items-center gap-1.5";
       }
 
+      if (tabName === 'connect') {
+        showDataState(null);
+        document.getElementById('view-connect').classList.remove('hidden');
+        syncConnectView();
+        return;
+      }
+
+      if (SENTENCES.length === 0) {
+        if (lastLoadStatus === 'loading') showDataState('loading');
+        else if (lastLoadStatus === 'error') showDataState('error', lastLoadError);
+        else showDataState('setup');
+        return;
+      }
+
+      showDataState(null);
       const activeView = document.getElementById(`view-${tabName}`);
       if (activeView) activeView.classList.remove('hidden');
 
@@ -3062,13 +1875,218 @@
       }
     }
 
+    function applySentences(list) {
+      SENTENCES = list.map(normalizeSentenceItem).filter(s => s.en || s.ko);
+      renderCategoryChips();
+      rebuildActiveList();
+      updateUI();
+      updateConnectIndicators();
+      if (SENTENCES.length > 0 && currentTab !== 'connect') {
+        showDataState(null);
+        switchTab(currentTab);
+      }
+    }
+
+    // LOAD SENTENCES FROM GOOGLE APPS SCRIPT (STALE-WHILE-REVALIDATE)
+    async function loadSentences({ force = false } = {}) {
+      const cached = readCache();
+      if (cached && cached.sentences.length > 0 && SENTENCES.length === 0) {
+        lastLoadStatus = 'connected';
+        applySentences(cached.sentences);
+      }
+
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        lastLoadStatus = SENTENCES.length === 0 ? 'setup' : lastLoadStatus;
+        updateConnectIndicators();
+        if (SENTENCES.length === 0 && currentTab !== 'connect') {
+          showDataState('setup');
+        } else if (force) {
+          showToast('Apps Script 연동 URL을 먼저 입력해 주세요.', '!');
+          switchTab('connect');
+        }
+        return;
+      }
+
+      if (SENTENCES.length === 0) {
+        lastLoadStatus = 'loading';
+        if (currentTab !== 'connect') {
+          showDataState('loading');
+        }
+      }
+
+      const syncIcon = document.getElementById('sync-icon');
+      syncIcon.classList.add('animate-spin');
+
+      try {
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${apiUrl}${sep}_ts=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          redirect: 'follow'
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (!data || data.ok === false || !Array.isArray(data.sentences)) {
+          throw new Error((data && data.error) || '올바른 JSON 응답 형식이 아닙니다.');
+        }
+
+        const nextSerialized = JSON.stringify(data.sentences);
+        const prevSerialized = cached ? JSON.stringify(cached.sentences) : '';
+
+        lastLoadStatus = 'connected';
+        lastLoadError = '';
+        writeCache(data.sentences, data.updatedAt);
+
+        if (force || nextSerialized !== prevSerialized || SENTENCES.length === 0) {
+          applySentences(data.sentences);
+          if (data.sentences.length === 0) {
+            lastLoadStatus = 'error';
+            lastLoadError = '시트에 등록된 문장이 없어요. "문장 추가"로 첫 문장을 등록해 보세요.';
+            if (currentTab !== 'connect') showDataState('error', lastLoadError);
+          } else if (force || prevSerialized) {
+            showToast(`Google Sheets에서 ${SENTENCES.length}문장을 동기화했어요.`);
+          }
+        } else {
+          updateConnectIndicators();
+        }
+      } catch (err) {
+        console.warn('Failed to fetch from Apps Script:', err);
+        lastLoadStatus = 'error';
+        lastLoadError = `데이터를 불러오지 못했어요 (${err.message}). 시트 연동 탭에서 배포 설정을 확인해 주세요.`;
+        updateConnectIndicators();
+        if (SENTENCES.length === 0 && currentTab !== 'connect') {
+          showDataState('error', lastLoadError);
+        } else if (force) {
+          showToast('동기화에 실패했어요. 시트 연동 설정을 확인해 주세요.', '!');
+        }
+      } finally {
+        syncIcon.classList.remove('animate-spin');
+      }
+    }
+
+    async function testAppsScriptConnection() {
+      const url = document.getElementById('connect-api-url').value.trim();
+      const resultBox = document.getElementById('connect-test-result');
+      const testBtn = document.getElementById('btn-connect-test');
+
+      if (!url) {
+        resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-warning-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
+        resultBox.textContent = '먼저 Apps Script 웹 앱 URL을 입력해 주세요.';
+        resultBox.classList.remove('hidden');
+        return;
+      }
+
+      testBtn.disabled = true;
+      testBtn.textContent = '확인하는 중...';
+      resultBox.classList.add('hidden');
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}_ts=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || data.ok === false || !Array.isArray(data.sentences)) {
+          throw new Error((data && data.error) || 'JSON 형식이 올바르지 않아요.');
+        }
+
+        resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-success-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
+        resultBox.textContent = `연결 성공: "${data.sheetName || 'Sentences'}" 시트에서 ${data.sentences.length}문장을 확인했어요. "연결 및 불러오기"를 눌러 적용하세요.`;
+      } catch (err) {
+        resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-danger-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
+        resultBox.textContent = `연결에 실패했어요 (${err.message}). Apps Script 배포 설정에서 "액세스 권한이 있는 사용자"가 "모든 사용자"로 되어 있는지 확인해 주세요.`;
+      } finally {
+        resultBox.classList.remove('hidden');
+        testBtn.disabled = false;
+        testBtn.textContent = '연결 테스트';
+      }
+    }
+
+    // ADD NEW SENTENCE VIA APPS SCRIPT POST
+    async function submitNewSentence(e) {
+      e.preventDefault();
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        closeAddModal();
+        switchTab('connect');
+        showToast('먼저 Apps Script 연동 URL을 설정해 주세요.', '!');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-add');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '저장하는 중...';
+
+      const payload = {
+        action: 'add',
+        token: getApiToken(),
+        sentence: {
+          category: document.getElementById('add-category').value.trim(),
+          categoryKo: document.getElementById('add-category-ko').value.trim(),
+          ko: document.getElementById('add-ko').value.trim(),
+          en: document.getElementById('add-en').value.trim(),
+          keyVocab: parseKeyVocabInput(document.getElementById('add-vocab').value),
+          note: document.getElementById('add-note').value.trim()
+        }
+      };
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || data.ok === false || !data.sentence) {
+          throw new Error((data && data.error) || '문장 저장에 실패했어요.');
+        }
+
+        const added = normalizeSentenceItem(data.sentence, SENTENCES.length);
+        const nextAll = [...SENTENCES, added];
+        lastLoadStatus = 'connected';
+        writeCache(nextAll);
+        applySentences(nextAll);
+        document.getElementById('form-add-sentence').reset();
+        closeAddModal();
+        showToast('새 문장을 Google Sheets에 저장했어요.');
+      } catch (err) {
+        console.warn('POST add failed:', err);
+        showToast(`저장 실패: ${err.message}`, '!');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '시트에 저장하기';
+      }
+    }
+
+    function openAddModal() {
+      if (currentCategory !== 'all' && activeList.length > 0) {
+        document.getElementById('add-category').value = activeList[0].category;
+        document.getElementById('add-category-ko').value = activeList[0].categoryKo;
+      }
+      document.getElementById('modal-add-sentence').classList.remove('hidden');
+      document.getElementById('add-category').focus();
+    }
+
+    function closeAddModal() {
+      document.getElementById('modal-add-sentence').classList.add('hidden');
+    }
+
     // EVENT LISTENERS INITIALIZATION
     document.addEventListener('DOMContentLoaded', () => {
       // Tab Buttons
+      document.getElementById('nav-flashcard').addEventListener('click', () => switchTab('flashcard'));
       document.getElementById('nav-typing').addEventListener('click', () => switchTab('typing'));
       document.getElementById('nav-speaking').addEventListener('click', () => switchTab('speaking'));
-      document.getElementById('nav-flashcard').addEventListener('click', () => switchTab('flashcard'));
       document.getElementById('nav-list').addEventListener('click', () => switchTab('list'));
+      document.getElementById('nav-connect').addEventListener('click', () => switchTab('connect'));
 
       // Category filters
       document.getElementById('category-filter-bar').addEventListener('click', (e) => {
@@ -3086,8 +2104,7 @@
       });
 
       document.getElementById('btn-show-hint').addEventListener('click', () => {
-        const box = document.getElementById('hint-box');
-        box.classList.toggle('hidden');
+        document.getElementById('hint-box').classList.toggle('hidden');
       });
 
       document.getElementById('btn-clear-input').addEventListener('click', () => {
@@ -3096,19 +2113,20 @@
       });
 
       document.getElementById('btn-reveal-answer').addEventListener('click', () => {
+        if (activeList.length === 0) return;
         const current = activeList[currentIndex];
         document.getElementById('typing-input').value = current.en;
         checkAnswer();
       });
 
       document.getElementById('btn-play-tts').addEventListener('click', () => {
-        const current = activeList[currentIndex];
-        speakText(current.en);
+        if (activeList.length === 0) return;
+        speakText(activeList[currentIndex].en);
       });
 
       document.getElementById('btn-diff-play-tts').addEventListener('click', () => {
-        const current = activeList[currentIndex];
-        speakText(current.en);
+        if (activeList.length === 0) return;
+        speakText(activeList[currentIndex].en);
       });
 
       // Prev / Next Navigation
@@ -3117,7 +2135,7 @@
           currentIndex--;
           updateUI();
         } else {
-          showToast('첫 번째 문장입니다.');
+          showToast('첫 번째 문장이에요.');
         }
       });
 
@@ -3126,24 +2144,16 @@
           currentIndex++;
           updateUI();
         } else {
-          showToast('마지막 문장까지 완료했습니다! 대단해요!', '🎉');
+          showToast('마지막 문장까지 완료했어요.');
         }
       });
-
-      function fisherYatesShuffle(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
-      }
 
       function updateShuffleIndicator() {
         const valEl = document.getElementById('global-shuffle-val');
         const btnEl = document.getElementById('global-shuffle-toggle');
         if (isShuffled) {
           valEl.textContent = 'ON';
-          valEl.className = 'text-[var(--accent-primary)] font-bold';
+          valEl.className = 'text-[var(--accent-primary-text)] font-bold';
           btnEl.classList.add('border-[var(--accent-primary)]', 'bg-[var(--accent-primary-weak)]');
         } else {
           valEl.textContent = 'OFF';
@@ -3153,24 +2163,26 @@
       }
 
       function shuffleActiveList() {
+        if (activeList.length === 0) return;
         isShuffled = true;
         fisherYatesShuffle(activeList);
         currentIndex = 0;
         updateShuffleIndicator();
         updateUI();
         renderAllSentencesList();
-        showToast('문장 순서가 무작위로 섞였습니다.', '🔀');
+        showToast('문장 순서를 무작위로 섞었어요.');
       }
 
       document.getElementById('global-shuffle-toggle').addEventListener('click', () => {
+        if (activeList.length === 0) return;
         if (isShuffled) {
           isShuffled = false;
-          activeList = currentCategory === 'all' ? [...SENTENCES] : SENTENCES.filter(s => s.category === currentCategory);
+          rebuildActiveList();
           currentIndex = 0;
           updateShuffleIndicator();
           updateUI();
           renderAllSentencesList();
-          showToast('원래 순서로 되돌렸습니다.', '📋');
+          showToast('원래 순서로 되돌렸어요.');
         } else {
           shuffleActiveList();
         }
@@ -3182,14 +2194,16 @@
       document.getElementById('btn-list-shuffle').addEventListener('click', shuffleActiveList);
 
       document.getElementById('btn-toggle-bookmark').addEventListener('click', () => {
+        if (activeList.length === 0) return;
         const current = activeList[currentIndex];
         if (bookmarkedIds.has(current.id)) {
           bookmarkedIds.delete(current.id);
-          showToast('북마크가 해제되었습니다.');
+          showToast('북마크를 해제했어요.');
         } else {
           bookmarkedIds.add(current.id);
-          showToast('중요 문장으로 북마크되었습니다!', '⭐');
+          showToast('중요 문장으로 북마크했어요.');
         }
+        saveBookmarks();
         updateUI();
       });
 
@@ -3199,13 +2213,13 @@
         else if (ttsRate === 0.8) ttsRate = 1.2;
         else ttsRate = 1.0;
         document.getElementById('tts-speed-val').textContent = `${ttsRate.toFixed(1)}x`;
-        showToast(`발음 속도: ${ttsRate.toFixed(1)}x`);
+        showToast(`발음 속도를 ${ttsRate.toFixed(1)}x로 변경했어요.`);
       });
 
       // Speaking View events
       document.getElementById('btn-spk-mic').addEventListener('click', () => {
         if (!recognition) {
-          showToast('현재 브라우저에서는 Web Speech 음성 인식을 지원하지 않습니다. 크롬 브라우저를 이용하시거나 타이핑 모드를 활용해보세요.', '⚠️');
+          showToast('현재 브라우저는 음성 인식을 지원하지 않아요. 크롬 브라우저를 이용해 주세요.', '!');
           return;
         }
         if (isListening) {
@@ -3213,7 +2227,7 @@
         } else {
           try {
             recognition.start();
-          } catch(err) {
+          } catch (err) {
             console.warn(err);
           }
         }
@@ -3221,10 +2235,11 @@
 
       document.getElementById('btn-spk-check').addEventListener('click', checkSpeaking);
       document.getElementById('btn-spk-listen-target').addEventListener('click', () => {
-        const current = activeList[currentIndex];
-        speakText(current.en);
+        if (activeList.length === 0) return;
+        speakText(activeList[currentIndex].en);
       });
       document.getElementById('btn-spk-reveal').addEventListener('click', () => {
+        if (activeList.length === 0) return;
         const current = activeList[currentIndex];
         document.getElementById('spk-recognized-text').textContent = current.en;
         document.getElementById('spk-recognized-text').className = 'text-[15px] font-bold text-[var(--ink-primary)] min-h-[2.5rem] flex items-center';
@@ -3246,14 +2261,14 @@
 
       // Flashcard View events
       document.getElementById('fc-container').addEventListener('click', (e) => {
-        if (e.target.closest('#btn-fc-audio')) return;
+        if (e.target.closest('#btn-fc-audio') || activeList.length === 0) return;
         document.getElementById('fc-container').classList.toggle('flipped');
       });
 
       document.getElementById('btn-fc-audio').addEventListener('click', (e) => {
         e.stopPropagation();
-        const current = activeList[currentIndex];
-        speakText(current.en);
+        if (activeList.length === 0) return;
+        speakText(activeList[currentIndex].en);
       });
 
       document.getElementById('btn-fc-prev').addEventListener('click', () => {
@@ -3274,18 +2289,19 @@
 
       // Play All Continuous TTS
       document.getElementById('btn-list-play-all').addEventListener('click', () => {
+        if (activeList.length === 0) return;
         if (isPlayingAll) {
           isPlayingAll = false;
           window.speechSynthesis.cancel();
           document.getElementById('list-play-all-label').textContent = '전체 연속 듣기';
-          showToast('연속 듣기를 중단했습니다.');
+          showToast('연속 듣기를 중단했어요.');
           return;
         }
 
         isPlayingAll = true;
         playAllIndex = 0;
-        document.getElementById('list-play-all-label').textContent = '듣기 정지 (중단)';
-        showToast('전체 문장 연속 재생을 시작합니다.');
+        document.getElementById('list-play-all-label').textContent = '듣기 정지';
+        showToast('전체 문장 연속 재생을 시작해요.');
 
         function playNext() {
           if (!isPlayingAll || playAllIndex >= activeList.length) {
@@ -3317,29 +2333,81 @@
         showToast(isDark ? '다크 모드로 전환했어요.' : '라이트 모드로 전환했어요.');
       });
 
-      // Sync Category Counts & Header Badge dynamically from SENTENCES
-      function syncCategoryCounts() {
-        const badge = document.getElementById('header-total-badge');
-        if (badge) badge.textContent = `${SENTENCES.length}문장`;
+      // Google Sheets Sync / Connect View / Add Modal
+      document.getElementById('btn-sync-sheets').addEventListener('click', () => loadSentences({ force: true }));
+      document.getElementById('btn-state-retry').addEventListener('click', () => loadSentences({ force: true }));
+      document.getElementById('btn-state-open-settings').addEventListener('click', () => switchTab('connect'));
+      document.getElementById('btn-state-settings').addEventListener('click', () => switchTab('connect'));
 
-        const counts = SENTENCES.reduce((acc, s) => {
-          acc[s.category] = (acc[s.category] || 0) + 1;
-          return acc;
-        }, {});
+      document.getElementById('btn-connect-test').addEventListener('click', testAppsScriptConnection);
 
-        document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-          const cat = btn.getAttribute('data-cat');
-          const count = cat === 'all' ? SENTENCES.length : (counts[cat] || 0);
-          const label = btn.textContent.replace(/\s*\(\d+\)$/, '');
-          btn.textContent = `${label} (${count})`;
-        });
-      }
+      document.getElementById('btn-clear-cache').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.cache);
+        updateConnectIndicators();
+        showToast('로컬 캐시를 비웠어요.');
+      });
+
+      document.getElementById('btn-connect-reset').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.apiUrl);
+        localStorage.removeItem(STORAGE_KEYS.apiToken);
+        document.getElementById('connect-test-result').classList.add('hidden');
+        syncConnectView();
+        showToast('연동 설정을 기본값으로 되돌렸어요.');
+      });
+
+      document.getElementById('btn-connect-save').addEventListener('click', async () => {
+        const url = document.getElementById('connect-api-url').value.trim();
+        const token = document.getElementById('connect-api-token').value.trim();
+        if (url) localStorage.setItem(STORAGE_KEYS.apiUrl, url);
+        else localStorage.removeItem(STORAGE_KEYS.apiUrl);
+
+        if (token) localStorage.setItem(STORAGE_KEYS.apiToken, token);
+        else localStorage.removeItem(STORAGE_KEYS.apiToken);
+
+        localStorage.removeItem(STORAGE_KEYS.cache);
+        SENTENCES = [];
+        activeList = [];
+        currentIndex = 0;
+        currentTab = 'flashcard';
+        await loadSentences({ force: true });
+      });
+
+      document.getElementById('btn-copy-headers').addEventListener('click', () => {
+        copyText('id\tcategory\tcategoryKo\tko\ten\tkeyVocab\tnote\tactive', '시트 헤더를 복사했어요. A1 셀에 붙여넣어 주세요.');
+      });
+
+      document.getElementById('btn-copy-gas').addEventListener('click', () => {
+        const code = document.getElementById('gas-source-code').textContent;
+        copyText(code, 'Code.gs 코드를 복사했어요.');
+      });
+
+      document.getElementById('btn-open-add-modal').addEventListener('click', openAddModal);
+      document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
+      document.getElementById('btn-cancel-add').addEventListener('click', closeAddModal);
+      document.getElementById('form-add-sentence').addEventListener('submit', submitNewSentence);
+
+      // Autofill categoryKo when picking an existing category key
+      document.getElementById('add-category').addEventListener('input', (e) => {
+        const match = SENTENCES.find(s => s.category.toLowerCase() === e.target.value.trim().toLowerCase());
+        if (match && !document.getElementById('add-category-ko').value.trim()) {
+          document.getElementById('add-category-ko').value = match.categoryKo;
+        }
+      });
+
+      // Modal backdrop click & Escape close
+      const addModal = document.getElementById('modal-add-sentence');
+      addModal.addEventListener('click', (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAddModal();
+        }
+      });
 
       syncThemeButton();
-      syncCategoryCounts();
-
-      // Initial Render
-      updateUI();
+      syncConnectView();
+      loadSentences();
     });
   </script>
 </body>
