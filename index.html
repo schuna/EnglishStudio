@@ -211,6 +211,74 @@
       0%, 80%, 100% { opacity: 0.28; transform: scale(0.88); }
       40% { opacity: 1; transform: scale(1); }
     }
+
+    /* Reading Comprehension: vocab highlight, sentence playback, cloze blanks */
+    .vocab-mark {
+      display: inline;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--accent-primary);
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-default), color var(--dur-fast) var(--ease-default);
+    }
+    .vocab-mark:hover,
+    .vocab-mark.is-active {
+      background-color: var(--accent-primary-weak);
+      color: var(--accent-primary-text);
+    }
+
+    .reading-sentence {
+      border-radius: 6px;
+      padding: 1px 2px;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-default);
+    }
+    .reading-sentence:hover {
+      background-color: var(--bg-subtle);
+    }
+    .reading-sentence.is-speaking {
+      background-color: var(--accent-primary-weak);
+      box-shadow: inset 0 -2px 0 var(--accent-primary);
+    }
+
+    .cloze-input {
+      display: inline-block;
+      min-width: 96px;
+      max-width: 240px;
+      padding: 2px 8px;
+      margin: 0 3px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--accent-primary);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.94em;
+      text-align: center;
+      transition: border-color var(--dur-fast) var(--ease-default), background-color var(--dur-fast) var(--ease-default);
+    }
+    .cloze-input:focus {
+      outline: none;
+      border-style: solid;
+      background-color: var(--bg-surface);
+    }
+    .cloze-input.is-correct {
+      border-style: solid;
+      border-color: var(--accent-success);
+      background-color: var(--accent-success-weak);
+      color: var(--accent-success);
+    }
+    .cloze-input.is-wrong {
+      border-style: solid;
+      border-color: var(--accent-danger);
+      background-color: var(--accent-danger-weak);
+      color: var(--accent-danger);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[var(--accent-primary-weak)] selection:text-[var(--accent-primary-text)]">
@@ -232,7 +300,7 @@
       </div>
 
       <!-- Segmented Control Navigation Tabs (Flashcard first) -->
-      <nav class="flex items-center bg-[var(--bg-subtle)] p-1 rounded-[14px] text-[13px] font-semibold">
+      <nav class="flex flex-wrap items-center gap-1 bg-[var(--bg-subtle)] p-1 rounded-[14px] text-[13px] font-semibold">
         <button id="nav-flashcard" class="nav-tab px-3 py-1.5 rounded-[10px] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-1)] transition-all duration-200 flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span>플래시카드</span>
@@ -248,6 +316,10 @@
         <button id="nav-list" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
           <span>전체 목록</span>
+        </button>
+        <button id="nav-reading" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>지문 독해</span>
         </button>
         <button id="nav-connect" class="nav-tab px-3 py-1.5 rounded-[10px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all duration-200 flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
@@ -688,6 +760,162 @@
     </div>
 
 
+    <!-- VIEW 4.5: READING COMPREHENSION VIEW -->
+    <div id="view-reading" class="view-panel hidden space-y-4">
+      <!-- Empty state when 0 passages exist -->
+      <div id="reading-empty-state" class="hidden surface-card rounded-[24px] p-8 sm:p-10 text-center space-y-4">
+        <div class="w-12 h-12 rounded-[16px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <div class="max-w-md mx-auto space-y-1.5">
+          <h2 class="text-[19px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">아직 등록된 긴 지문이 없어요</h2>
+          <p class="text-[14px] text-[var(--ink-secondary)]">Google Sheets의 <code>Passages</code> 탭에 지문을 등록하거나 아래 버튼으로 첫 지문을 바로 추가해 보세요.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="btn-reading-empty-connect" class="btn-press btn-secondary h-11 px-4 rounded-[12px] text-[14px] font-semibold">
+            시트 연동 가이드 보기
+          </button>
+          <button id="btn-reading-empty-add" class="btn-press btn-primary h-11 px-5 rounded-[12px] text-[14px] font-bold">
+            + 첫 지문 추가하기
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Reading Workspace -->
+      <div id="reading-workspace" class="hidden space-y-4">
+        <!-- Passage Selector & Controls Card -->
+        <div class="surface-card rounded-[24px] p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[220px]">
+              <select id="reading-passage-select" class="field-input h-10 px-3 text-[13px] font-semibold flex-1 max-w-md"></select>
+              <span id="reading-count-badge" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--bg-subtle)] text-[var(--ink-secondary)] tabular-nums">0편</span>
+            </div>
+            <button id="btn-open-add-passage-modal" class="btn-press h-10 px-3.5 rounded-[12px] bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)] hover:opacity-90 text-[13px] font-semibold flex items-center gap-1.5 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>지문 추가</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="reading-category-badge" class="px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]">Reading</span>
+              <span id="reading-meta-stats" class="text-[12px] text-[var(--ink-tertiary)] font-medium tabular-nums">0문단 · 0문장 · 0단어</span>
+            </div>
+            <h2 id="reading-title" class="text-[21px] sm:text-[24px] font-bold text-[var(--ink-primary)] tracking-[-0.02em]">지문 제목</h2>
+          </div>
+
+          <!-- Modes + Shadowing Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[var(--border-hairline)]">
+            <div class="inline-flex items-center bg-[var(--bg-subtle)] p-1 rounded-[12px] text-[13px] font-semibold">
+              <button id="btn-reading-mode-en" class="reading-mode-btn px-3 py-1.5 rounded-[9px] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-1)] transition-all">영문 읽기</button>
+              <button id="btn-reading-mode-bilingual" class="reading-mode-btn px-3 py-1.5 rounded-[9px] text-[var(--ink-secondary)] transition-all">한·영 대조</button>
+              <button id="btn-reading-mode-cloze" class="reading-mode-btn px-3 py-1.5 rounded-[9px] text-[var(--ink-secondary)] transition-all">빈칸 퀴즈</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-reading-play" class="btn-press btn-primary h-9 px-3.5 rounded-[10px] text-[13px] font-bold flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span id="reading-play-label">전체 듣기</span>
+              </button>
+              <select id="reading-repeat-select" class="field-input h-9 px-2.5 text-[12px] font-semibold" title="문장 반복 횟수">
+                <option value="1">1회 재생</option>
+                <option value="3">3회 반복</option>
+                <option value="0">무한 반복</option>
+              </select>
+              <select id="reading-gap-select" class="field-input h-9 px-2.5 text-[12px] font-semibold" title="문장 사이 따라 말하기 텀">
+                <option value="0">텀 0초</option>
+                <option value="2">쉐도잉 2초</option>
+                <option value="4">쉐도잉 4초</option>
+              </select>
+              <button id="btn-reading-toggle-ko" class="btn-press btn-secondary h-9 px-3 rounded-[10px] text-[12px] font-semibold border border-[var(--border-hairline)]">
+                해석 보기
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[12px] text-[var(--ink-tertiary)]">
+            밑줄 쳐진 핵심 표현을 누르면 뜻과 발음을 확인할 수 있고, 문장을 클릭하면 해당 문장부터 연속으로 들려드려요.
+          </p>
+        </div>
+
+        <!-- Inline Vocab Popover -->
+        <div id="reading-vocab-popover" class="hidden surface-card rounded-[18px] p-4 border border-[var(--accent-primary)] bg-[var(--accent-primary-weak)] flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-[11px] font-bold text-[var(--accent-primary-text)] uppercase tracking-wider">핵심 표현</span>
+            <p class="text-[15px] font-bold text-[var(--ink-primary)]">
+              <span id="vocab-popover-en"></span>
+              <span id="vocab-popover-ko" class="font-medium text-[var(--ink-secondary)] ml-2"></span>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-vocab-popover-audio" class="btn-press btn-secondary h-9 px-3 rounded-[10px] text-[12px] font-semibold flex items-center gap-1">
+              <svg class="w-4 h-4 text-[var(--accent-primary-text)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              <span>발음 듣기</span>
+            </button>
+            <button id="btn-vocab-popover-close" class="btn-press btn-ghost h-9 px-2.5 rounded-[10px] text-[12px] font-semibold">
+              닫기
+            </button>
+          </div>
+        </div>
+
+        <!-- Cloze Word Bank & Controls (Shown in Cloze Mode) -->
+        <div id="reading-cloze-controls" class="hidden surface-card rounded-[20px] p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-[14px] font-bold text-[var(--ink-primary)]">단어 보기 (Word Bank)</h3>
+              <p class="text-[12px] text-[var(--ink-secondary)]">빈칸을 직접 입력하거나 아래 표현 칩을 눌러 순서대로 채워 보세요.</p>
+            </div>
+            <span id="reading-cloze-score" class="hidden px-3 py-1 rounded-[8px] text-[13px] font-bold tabular-nums"></span>
+          </div>
+          <div id="reading-cloze-bank" class="flex flex-wrap gap-2"></div>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button id="btn-cloze-reset" class="btn-press btn-ghost h-9 px-3 rounded-[10px] text-[13px] font-semibold">다시 풀기</button>
+            <button id="btn-cloze-reveal" class="btn-press btn-secondary h-9 px-3.5 rounded-[10px] text-[13px] font-semibold">정답 보기</button>
+            <button id="btn-cloze-check" class="btn-press btn-primary h-10 px-4 rounded-[12px] text-[13px] font-bold">채점하기</button>
+          </div>
+        </div>
+
+        <!-- Passage Body Card -->
+        <div class="surface-card rounded-[24px] p-6 sm:p-8 space-y-5">
+          <div id="reading-body" class="space-y-5 text-[16px] sm:text-[17px] leading-[1.85] text-[var(--ink-primary)]"></div>
+
+          <!-- Optional Full Korean Translation Panel (English mode) -->
+          <div id="reading-ko-panel" class="hidden pt-5 border-t border-[var(--border-hairline)] space-y-3">
+            <h4 class="text-[13px] font-bold text-[var(--ink-secondary)]">우리말 전체 해석</h4>
+            <div id="reading-ko-text" class="space-y-3 text-[14px] sm:text-[15px] leading-[1.75] text-[var(--ink-secondary)]"></div>
+          </div>
+
+          <!-- Key Vocab Chips -->
+          <div id="reading-vocab-section" class="pt-5 border-t border-[var(--border-hairline)] space-y-2.5">
+            <h4 class="text-[12px] font-bold text-[var(--ink-tertiary)]">핵심 어휘 · 구문 (눌러서 발음 듣기)</h4>
+            <div id="reading-vocab-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Study Note Box -->
+          <div id="reading-note-box" class="hidden p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-1">
+            <h4 class="text-[12px] font-bold text-[var(--accent-primary-text)]">학습 메모</h4>
+            <p id="reading-note-text" class="text-[13px] text-[var(--ink-secondary)] leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Discussion / Think & Write Card -->
+        <div id="reading-question-card" class="hidden surface-card rounded-[24px] p-6 space-y-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-1">
+              <span class="px-2.5 py-0.5 rounded-[6px] text-[11px] font-bold bg-[var(--accent-warning-weak)] text-[var(--accent-warning)]">생각 말하기 · 영작 연습</span>
+              <h3 id="reading-question-text" class="text-[16px] sm:text-[17px] font-bold text-[var(--ink-primary)] leading-snug pt-1"></h3>
+            </div>
+            <button id="btn-reading-question-audio" class="btn-press btn-secondary h-9 px-3 rounded-[10px] text-[12px] font-semibold flex items-center gap-1 shrink-0">
+              <svg class="w-4 h-4 text-[var(--accent-primary-text)]" fill="none" stroke="currentColor" stroke-width="1.67" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              <span>질문 듣기</span>
+            </button>
+          </div>
+          <textarea id="reading-question-answer" rows="3" placeholder="질문에 대한 내 생각을 영어로 자유롭게 적어 보세요 (브라우저에 자동 저장돼요)" class="field-input w-full p-3.5 text-[14px] leading-relaxed resize-y"></textarea>
+        </div>
+      </div>
+    </div>
+
+
     <!-- VIEW 5: GOOGLE SHEETS CONNECT VIEW -->
     <div id="view-connect" class="view-panel hidden space-y-5">
       <!-- Card 1: Connection Settings & Test -->
@@ -738,32 +966,91 @@
         </div>
       </div>
 
-      <!-- Card 2: 3-Step Self-Setup Guide -->
+      <!-- Card 2: 4-Step Self-Setup Guide with Examples -->
       <div class="surface-card rounded-[24px] p-6 sm:p-8 space-y-5">
         <div>
-          <h3 class="text-[18px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">나만의 Google Sheets 연결 방법</h3>
-          <p class="text-[13px] text-[var(--ink-secondary)] mt-1">처음 연결하실 때 아래 3단계만 순서대로 진행하면 바로 연동돼요.</p>
+          <h3 class="text-[18px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">나만의 Google Sheets Apps Script 등록 가이드</h3>
+          <p class="text-[13px] text-[var(--ink-secondary)] mt-1">URL이 비어 있을 때도 아래 4단계 예시대로 내 Google 시트와 Apps Script를 연결하면 바로 사용할 수 있어요.</p>
         </div>
 
         <div class="space-y-4">
           <!-- Step 1 -->
-          <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-              <p class="text-[14px] font-bold text-[var(--ink-primary)]">1단계 · 시트 헤더 준비</p>
-              <p class="text-[13px] text-[var(--ink-secondary)]">새 Google 스프레드시트의 <strong>A1 셀</strong>에 아래 헤더를 붙여넣어 열 구조를 맞춰 주세요.</p>
-              <p class="text-[12px] font-mono text-[var(--ink-tertiary)]">id · category · categoryKo · ko · en · keyVocab · note · active</p>
+          <div class="p-4 sm:p-5 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <p class="text-[14px] font-bold text-[var(--ink-primary)]">1단계 · 새 Google 시트 만들기 &amp; 열 구성 예시</p>
+                <p class="text-[13px] text-[var(--ink-secondary)]">새 Google 스프레드시트를 만들고 시트 탭 이름을 <code>Sentences</code>로 두거나(첫 번째 시트 자동 인식), <strong>A1 셀</strong>에 아래 예시처럼 1행 헤더와 문장을 입력해 주세요.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="btn-copy-headers" class="btn-press btn-secondary h-9 px-3 rounded-[10px] text-[12px] font-semibold border border-[var(--border-hairline)]">
+                  헤더만 복사 (A1)
+                </button>
+                <button id="btn-copy-sample-sheet" class="btn-press btn-secondary h-9 px-3 rounded-[10px] text-[12px] font-semibold border border-[var(--border-hairline)] text-[var(--accent-primary-text)]">
+                  헤더 + 예시 2행 복사 (A1)
+                </button>
+              </div>
             </div>
-            <button id="btn-copy-headers" class="btn-press btn-secondary h-10 px-3.5 rounded-[12px] text-[13px] font-semibold border border-[var(--border-hairline)] shrink-0">
-              헤더 복사 (A1 셀 붙여넣기)
-            </button>
+
+            <div class="rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[12px]">
+                <thead>
+                  <tr class="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] font-mono text-[var(--ink-secondary)]">
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">A: id</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">B: category</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">C: categoryKo</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">D: ko</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">E: en</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">F: keyVocab</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">G: note</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">H: active</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border-hairline)] text-[var(--ink-primary)]">
+                  <tr>
+                    <td class="py-2 px-2.5 font-mono text-[var(--ink-tertiary)]">1</td>
+                    <td class="py-2 px-2.5 font-mono">Business</td>
+                    <td class="py-2 px-2.5 whitespace-nowrap">비즈니스 · 회의</td>
+                    <td class="py-2 px-2.5 min-w-[140px]">지금 제가 맡은 일이 너무 많습니다.</td>
+                    <td class="py-2 px-2.5 min-w-[180px]">I have too much on my plate right now.</td>
+                    <td class="py-2 px-2.5 min-w-[160px] text-[var(--ink-secondary)]">on one's plate : 해야 할 일이 많은</td>
+                    <td class="py-2 px-2.5 min-w-[120px] text-[var(--ink-tertiary)]">업무 과부하 표현</td>
+                    <td class="py-2 px-2.5 font-mono">TRUE</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2.5 font-mono text-[var(--ink-tertiary)]">2</td>
+                    <td class="py-2 px-2.5 font-mono">Daily</td>
+                    <td class="py-2 px-2.5 whitespace-nowrap">일상 · 습관</td>
+                    <td class="py-2 px-2.5 min-w-[140px]">요즘 워라밸을 더 잘 맞추려고 노력하고 있어.</td>
+                    <td class="py-2 px-2.5 min-w-[180px]">I've been trying to build better work-life balance lately.</td>
+                    <td class="py-2 px-2.5 min-w-[160px] text-[var(--ink-secondary)]">work-life balance : 일과 삶의 균형</td>
+                    <td class="py-2 px-2.5 min-w-[120px] text-[var(--ink-tertiary)]">현재완료진행형</td>
+                    <td class="py-2 px-2.5 font-mono">TRUE</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pt-1 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="text-[13px] font-semibold text-[var(--ink-primary)]">긴 지문 학습용 <code class="font-mono">Passages</code> 탭 (선택)</p>
+                <p class="text-[12px] text-[var(--ink-secondary)]">같은 스프레드시트에 <code>Passages</code> 시트 탭을 추가하면 <strong>지문 독해</strong> 탭에서 장문 독해·빈칸 퀴즈를 함께 학습할 수 있어요.</p>
+              </div>
+              <button id="btn-copy-passages-sample" class="btn-press btn-secondary h-9 px-3 rounded-[10px] text-[12px] font-semibold border border-[var(--border-hairline)] shrink-0">
+                Passages 탭 헤더 + AI 지문 예시 복사 (A1)
+              </button>
+            </div>
           </div>
 
           <!-- Step 2 -->
-          <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="space-y-1">
-                <p class="text-[14px] font-bold text-[var(--ink-primary)]">2단계 · Apps Script 코드 붙여넣기</p>
-                <p class="text-[13px] text-[var(--ink-secondary)]">시트 상단 메뉴 <strong>확장 프로그램 → Apps Script</strong>를 열고 기존 코드를 지운 뒤 아래 코드를 붙여넣어 저장해요.</p>
+          <div class="p-4 sm:p-5 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1.5">
+                <p class="text-[14px] font-bold text-[var(--ink-primary)]">2단계 · Apps Script 열기 및 <code class="font-mono text-[13px]">Code.gs</code> 등록 예시</p>
+                <p class="text-[12px] font-semibold text-[var(--accent-primary-text)]">Google 시트 상단 메뉴 → 확장 프로그램 → Apps Script</p>
+                <ol class="list-decimal list-inside space-y-1 text-[13px] text-[var(--ink-secondary)]">
+                  <li>기본으로 들어 있는 <code>function myFunction() &#123;&#125;</code> 코드를 전부 삭제해요.</li>
+                  <li>오른쪽 <strong>Code.gs 코드 복사</strong> 버튼을 눌러 복사한 코드를 그대로 붙여넣어요.</li>
+                  <li>상단 프로젝트 이름을 예: <code>EnglishStudio API</code>로 바꾸고 저장(<code>Ctrl + S</code>)해요.</li>
+                </ol>
               </div>
               <button id="btn-copy-gas" class="btn-press btn-secondary h-10 px-3.5 rounded-[12px] text-[13px] font-semibold border border-[var(--border-hairline)] shrink-0">
                 Code.gs 코드 복사
@@ -775,27 +1062,37 @@
               <pre id="gas-source-code" class="mt-3 p-3 rounded-[10px] bg-[var(--bg-subtle)] text-[12px] font-mono text-[var(--ink-primary)] overflow-x-auto max-h-72 leading-relaxed">/**
  * EnglishStudio — Google Apps Script Web App Proxy (Option B)
  *
- * Sheet columns (Row 1 header):
- *   A: id
- *   B: category
- *   C: categoryKo
- *   D: ko
- *   E: en
- *   F: keyVocab  (newline-separated "en : ko" lines or JSON array)
- *   G: note
- *   H: active    (TRUE / FALSE)
+ * Sentences sheet columns (Row 1 header):
+ *   A: id | B: category | C: categoryKo | D: ko | E: en | F: keyVocab | G: note | H: active
  *
+ * Passages sheet columns (Row 1 header, optional tab):
+ *   A: id | B: title | C: category | D: categoryKo | E: en | F: ko | G: keyVocab | H: question | I: note | J: active
+ *
+ * keyVocab format: newline-separated "en : ko" lines or JSON array.
  * Optional write protection:
  *   In Apps Script Project Settings -&gt; Script Properties, set API_TOKEN
- *   if you want POST (add/update/delete) requests to require a matching token.
+ *   if you want POST requests to require a matching token.
  */
 
 const SHEET_NAME_PRIMARY = 'Sentences';
 const HEADERS = ['id', 'category', 'categoryKo', 'ko', 'en', 'keyVocab', 'note', 'active'];
 
+const SHEET_NAME_PASSAGES = 'Passages';
+const PASSAGE_HEADERS = ['id', 'title', 'category', 'categoryKo', 'en', 'ko', 'keyVocab', 'question', 'note', 'active'];
+
 function getTargetSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   return ss.getSheetByName(SHEET_NAME_PRIMARY) || ss.getSheets()[0];
+}
+
+function getPassagesSheet_(createIfMissing) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME_PASSAGES);
+  if (!sheet &amp;&amp; createIfMissing) {
+    sheet = ss.insertSheet(SHEET_NAME_PASSAGES);
+    sheet.getRange(1, 1, 1, PASSAGE_HEADERS.length).setValues([PASSAGE_HEADERS]);
+  }
+  return sheet || null;
 }
 
 function jsonResponse_(obj) {
@@ -855,8 +1152,9 @@ function isRowActive_(val) {
   return s !== 'FALSE' &amp;&amp; s !== '0' &amp;&amp; s !== 'NO';
 }
 
-function getHeaderIndexMap_(sheet) {
-  const lastCol = Math.max(sheet.getLastColumn(), HEADERS.length);
+function getHeaderIndexMap_(sheet, minCols) {
+  const minCount = minCols || HEADERS.length;
+  const lastCol = Math.max(sheet.getLastColumn(), minCount);
   const rawHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
   const map = {};
   rawHeaders.forEach(function(h, i) {
@@ -866,62 +1164,137 @@ function getHeaderIndexMap_(sheet) {
   return map;
 }
 
+function getNextId_(sheet, idxId) {
+  const lastRow = sheet.getLastRow();
+  let maxId = 0;
+  if (lastRow &gt;= 2) {
+    const idVals = sheet.getRange(2, idxId + 1, lastRow - 1, 1).getValues();
+    idVals.forEach(function(r) {
+      const n = Number(r[0]);
+      if (!isNaN(n) &amp;&amp; n &gt; maxId) maxId = n;
+    });
+  }
+  return maxId + 1;
+}
+
+function findRowById_(sheet, idxId, targetId) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return -1;
+  const idVals = sheet.getRange(2, idxId + 1, lastRow - 1, 1).getValues();
+  for (var i = 0; i &lt; idVals.length; i++) {
+    if (Number(idVals[i][0]) === targetId) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+function readSentences_(sheet) {
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return [];
+
+  const colMap = getHeaderIndexMap_(sheet, HEADERS.length);
+  const lastCol = Math.max(sheet.getLastColumn(), HEADERS.length);
+  const values = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+
+  const idxId = colMap.id !== undefined ? colMap.id : 0;
+  const idxCat = colMap.category !== undefined ? colMap.category : 1;
+  const idxCatKo = colMap.categoryKo !== undefined ? colMap.categoryKo : 2;
+  const idxKo = colMap.ko !== undefined ? colMap.ko : 3;
+  const idxEn = colMap.en !== undefined ? colMap.en : 4;
+  const idxVocab = colMap.keyVocab !== undefined ? colMap.keyVocab : 5;
+  const idxNote = colMap.note !== undefined ? colMap.note : 6;
+  const idxActive = colMap.active !== undefined ? colMap.active : 7;
+
+  const sentences = [];
+  values.forEach(function(row, rowOffset) {
+    const en = String(row[idxEn] || '').trim();
+    const ko = String(row[idxKo] || '').trim();
+    if (!en &amp;&amp; !ko) return;
+    if (!isRowActive_(row[idxActive])) return;
+
+    const rawId = Number(row[idxId]);
+    const id = !isNaN(rawId) &amp;&amp; rawId &gt; 0 ? rawId : (rowOffset + 1);
+    const category = String(row[idxCat] || 'General').trim();
+    const categoryKo = String(row[idxCatKo] || category).trim();
+
+    sentences.push({
+      id: id,
+      category: category,
+      categoryKo: categoryKo,
+      ko: ko,
+      en: en,
+      keyVocab: parseKeyVocab_(row[idxVocab]),
+      note: String(row[idxNote] || '').trim()
+    });
+  });
+  return sentences;
+}
+
+function readPassages_(sheet) {
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow &lt; 2) return [];
+
+  const colMap = getHeaderIndexMap_(sheet, PASSAGE_HEADERS.length);
+  const lastCol = Math.max(sheet.getLastColumn(), PASSAGE_HEADERS.length);
+  const values = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+
+  const idxId = colMap.id !== undefined ? colMap.id : 0;
+  const idxTitle = colMap.title !== undefined ? colMap.title : 1;
+  const idxCat = colMap.category !== undefined ? colMap.category : 2;
+  const idxCatKo = colMap.categoryKo !== undefined ? colMap.categoryKo : 3;
+  const idxEn = colMap.en !== undefined ? colMap.en : 4;
+  const idxKo = colMap.ko !== undefined ? colMap.ko : 5;
+  const idxVocab = colMap.keyVocab !== undefined ? colMap.keyVocab : 6;
+  const idxQuestion = colMap.question !== undefined ? colMap.question : 7;
+  const idxNote = colMap.note !== undefined ? colMap.note : 8;
+  const idxActive = colMap.active !== undefined ? colMap.active : 9;
+
+  const passages = [];
+  values.forEach(function(row, rowOffset) {
+    const title = String(row[idxTitle] || '').trim();
+    const en = String(row[idxEn] || '').trim();
+    const ko = String(row[idxKo] || '').trim();
+    if (!title &amp;&amp; !en &amp;&amp; !ko) return;
+    if (!isRowActive_(row[idxActive])) return;
+
+    const rawId = Number(row[idxId]);
+    const id = !isNaN(rawId) &amp;&amp; rawId &gt; 0 ? rawId : (rowOffset + 1);
+    const category = String(row[idxCat] || 'Reading').trim();
+    const categoryKo = String(row[idxCatKo] || category).trim();
+
+    passages.push({
+      id: id,
+      title: title || ('Passage #' + id),
+      category: category,
+      categoryKo: categoryKo,
+      en: en,
+      ko: ko,
+      keyVocab: parseKeyVocab_(row[idxVocab]),
+      question: String(row[idxQuestion] || '').trim(),
+      note: String(row[idxNote] || '').trim()
+    });
+  });
+  return passages;
+}
+
 function doGet(e) {
   try {
     const sheet = getTargetSheet_();
-    const lastRow = sheet.getLastRow();
-    if (lastRow &lt; 2) {
-      return jsonResponse_({
-        ok: true,
-        sheetName: sheet.getName(),
-        updatedAt: new Date().toISOString(),
-        count: 0,
-        sentences: []
-      });
-    }
-
-    const colMap = getHeaderIndexMap_(sheet);
-    const lastCol = Math.max(sheet.getLastColumn(), HEADERS.length);
-    const values = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
-
-    const idxId = colMap.id !== undefined ? colMap.id : 0;
-    const idxCat = colMap.category !== undefined ? colMap.category : 1;
-    const idxCatKo = colMap.categoryKo !== undefined ? colMap.categoryKo : 2;
-    const idxKo = colMap.ko !== undefined ? colMap.ko : 3;
-    const idxEn = colMap.en !== undefined ? colMap.en : 4;
-    const idxVocab = colMap.keyVocab !== undefined ? colMap.keyVocab : 5;
-    const idxNote = colMap.note !== undefined ? colMap.note : 6;
-    const idxActive = colMap.active !== undefined ? colMap.active : 7;
-
-    const sentences = [];
-    values.forEach(function(row, rowOffset) {
-      const en = String(row[idxEn] || '').trim();
-      const ko = String(row[idxKo] || '').trim();
-      if (!en &amp;&amp; !ko) return;
-      if (!isRowActive_(row[idxActive])) return;
-
-      const rawId = Number(row[idxId]);
-      const id = !isNaN(rawId) &amp;&amp; rawId &gt; 0 ? rawId : (rowOffset + 1);
-      const category = String(row[idxCat] || 'General').trim();
-      const categoryKo = String(row[idxCatKo] || category).trim();
-
-      sentences.push({
-        id: id,
-        category: category,
-        categoryKo: categoryKo,
-        ko: ko,
-        en: en,
-        keyVocab: parseKeyVocab_(row[idxVocab]),
-        note: String(row[idxNote] || '').trim()
-      });
-    });
+    const sentences = readSentences_(sheet);
+    const passagesSheet = getPassagesSheet_(false);
+    const passages = readPassages_(passagesSheet);
 
     return jsonResponse_({
       ok: true,
       sheetName: sheet.getName(),
       updatedAt: new Date().toISOString(),
       count: sentences.length,
-      sentences: sentences
+      sentences: sentences,
+      passageCount: passages.length,
+      passages: passages
     });
   } catch (err) {
     return jsonResponse_({
@@ -941,8 +1314,107 @@ function doPost(e) {
     }
 
     const action = String(payload.action || 'add').trim();
+
+    if (action === 'addPassage' || action === 'updatePassage' || action === 'deletePassage') {
+      const pSheet = getPassagesSheet_(action === 'addPassage');
+      if (!pSheet) {
+        return jsonResponse_({ ok: false, error: 'Passages 시트를 찾을 수 없습니다.' });
+      }
+      const pColMap = getHeaderIndexMap_(pSheet, PASSAGE_HEADERS.length);
+      const pIdxId = pColMap.id !== undefined ? pColMap.id : 0;
+      const pIdxActive = pColMap.active !== undefined ? pColMap.active : 9;
+
+      if (action === 'addPassage') {
+        const p = payload.passage || payload;
+        const title = String(p.title || '').trim();
+        const en = String(p.en || '').trim();
+        const ko = String(p.ko || '').trim();
+        const category = String(p.category || 'Reading').trim();
+        const categoryKo = String(p.categoryKo || category).trim();
+        const keyVocab = parseKeyVocab_(p.keyVocab);
+        const question = String(p.question || '').trim();
+        const note = String(p.note || '').trim();
+
+        if (!title || !en) {
+          return jsonResponse_({ ok: false, error: '지문 제목(title)과 영어 본문(en)은 필수입니다.' });
+        }
+
+        const nextPassageId = getNextId_(pSheet, pIdxId);
+        pSheet.appendRow([
+          nextPassageId,
+          title,
+          category,
+          categoryKo,
+          en,
+          ko,
+          formatKeyVocab_(keyVocab),
+          question,
+          note,
+          true
+        ]);
+
+        return jsonResponse_({
+          ok: true,
+          passage: {
+            id: nextPassageId,
+            title: title,
+            category: category,
+            categoryKo: categoryKo,
+            en: en,
+            ko: ko,
+            keyVocab: keyVocab,
+            question: question,
+            note: note
+          }
+        });
+      }
+
+      const targetPassageId = Number(payload.id || (payload.passage &amp;&amp; payload.passage.id));
+      if (!targetPassageId) {
+        return jsonResponse_({ ok: false, error: '수정/삭제할 지문 id가 필요합니다.' });
+      }
+      const pMatchRow = findRowById_(pSheet, pIdxId, targetPassageId);
+      if (pMatchRow === -1) {
+        return jsonResponse_({ ok: false, error: '해당 id의 지문을 찾을 수 없습니다.' });
+      }
+
+      if (action === 'deletePassage') {
+        pSheet.getRange(pMatchRow, pIdxActive + 1).setValue(false);
+        return jsonResponse_({ ok: true, id: targetPassageId });
+      }
+
+      const pUp = payload.passage || payload;
+      const curPRow = pSheet.getRange(pMatchRow, 1, 1, PASSAGE_HEADERS.length).getValues()[0];
+      const updatedPassage = {
+        id: targetPassageId,
+        title: pUp.title !== undefined ? String(pUp.title).trim() : String(curPRow[1]).trim(),
+        category: pUp.category !== undefined ? String(pUp.category).trim() : String(curPRow[2]).trim(),
+        categoryKo: pUp.categoryKo !== undefined ? String(pUp.categoryKo).trim() : String(curPRow[3]).trim(),
+        en: pUp.en !== undefined ? String(pUp.en).trim() : String(curPRow[4]).trim(),
+        ko: pUp.ko !== undefined ? String(pUp.ko).trim() : String(curPRow[5]).trim(),
+        keyVocab: pUp.keyVocab !== undefined ? parseKeyVocab_(pUp.keyVocab) : parseKeyVocab_(curPRow[6]),
+        question: pUp.question !== undefined ? String(pUp.question).trim() : String(curPRow[7]).trim(),
+        note: pUp.note !== undefined ? String(pUp.note).trim() : String(curPRow[8]).trim()
+      };
+
+      pSheet.getRange(pMatchRow, 1, 1, PASSAGE_HEADERS.length).setValues([[
+        updatedPassage.id,
+        updatedPassage.title,
+        updatedPassage.category,
+        updatedPassage.categoryKo,
+        updatedPassage.en,
+        updatedPassage.ko,
+        formatKeyVocab_(updatedPassage.keyVocab),
+        updatedPassage.question,
+        updatedPassage.note,
+        true
+      ]]);
+
+      return jsonResponse_({ ok: true, passage: updatedPassage });
+    }
+
     const sheet = getTargetSheet_();
-    const colMap = getHeaderIndexMap_(sheet);
+    const colMap = getHeaderIndexMap_(sheet, HEADERS.length);
     const idxId = colMap.id !== undefined ? colMap.id : 0;
     const idxActive = colMap.active !== undefined ? colMap.active : 7;
 
@@ -959,16 +1431,7 @@ function doPost(e) {
         return jsonResponse_({ ok: false, error: 'category, ko, en 값은 필수입니다.' });
       }
 
-      const lastRow = sheet.getLastRow();
-      let maxId = 0;
-      if (lastRow &gt;= 2) {
-        const idVals = sheet.getRange(2, idxId + 1, lastRow - 1, 1).getValues();
-        idVals.forEach(function(r) {
-          const n = Number(r[0]);
-          if (!isNaN(n) &amp;&amp; n &gt; maxId) maxId = n;
-        });
-      }
-      const nextId = maxId + 1;
+      const nextId = getNextId_(sheet, idxId);
       sheet.appendRow([
         nextId,
         category,
@@ -999,18 +1462,7 @@ function doPost(e) {
       if (!targetId) {
         return jsonResponse_({ ok: false, error: '수정/삭제할 문장 id가 필요합니다.' });
       }
-      const lastRow = sheet.getLastRow();
-      if (lastRow &lt; 2) {
-        return jsonResponse_({ ok: false, error: '문장을 찾을 수 없습니다.' });
-      }
-      const idVals = sheet.getRange(2, idxId + 1, lastRow - 1, 1).getValues();
-      let matchRow = -1;
-      for (var i = 0; i &lt; idVals.length; i++) {
-        if (Number(idVals[i][0]) === targetId) {
-          matchRow = i + 2;
-          break;
-        }
-      }
+      const matchRow = findRowById_(sheet, idxId, targetId);
       if (matchRow === -1) {
         return jsonResponse_({ ok: false, error: '해당 id의 문장을 찾을 수 없습니다.' });
       }
@@ -1058,9 +1510,45 @@ function doPost(e) {
           </div>
 
           <!-- Step 3 -->
-          <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-1.5">
-            <p class="text-[14px] font-bold text-[var(--ink-primary)]">3단계 · 웹 앱 배포 후 URL 입력</p>
-            <p class="text-[13px] text-[var(--ink-secondary)]">우측 상단 <strong>배포 → 새 배포 → 웹 앱</strong>에서 실행 주체는 <strong>나</strong>, 액세스 권한은 <strong>모든 사용자</strong>로 설정하고 발급된 <code>/exec</code> URL을 위 입력칸에 넣어 주세요. (스프레드시트 자체는 비공개로 유지돼요.)</p>
+          <div class="p-4 sm:p-5 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
+            <div class="space-y-1">
+              <p class="text-[14px] font-bold text-[var(--ink-primary)]">3단계 · 웹 앱(Web App) 배포 설정 예시</p>
+              <p class="text-[13px] text-[var(--ink-secondary)]">Apps Script 우측 상단 <strong>배포 → 새 배포</strong>를 누르고 아래 값으로 설정한 뒤 <strong>배포</strong>를 눌러 주세요. (스프레드시트 자체는 계속 비공개로 유지돼요.)</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12px] rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5">
+              <div><span class="text-[var(--ink-tertiary)]">유형 선택:</span> <strong class="text-[var(--ink-primary)]">웹 앱 (Web App)</strong></div>
+              <div><span class="text-[var(--ink-tertiary)]">설명 예시:</span> <code class="font-mono text-[var(--ink-primary)]">EnglishStudio API v1</code></div>
+              <div><span class="text-[var(--ink-tertiary)]">다음 사용자 권한으로 실행:</span> <strong class="text-[var(--ink-primary)]">나 (내 Google 계정)</strong></div>
+              <div><span class="text-[var(--ink-tertiary)]">액세스 권한이 있는 사용자:</span> <strong class="text-[var(--accent-primary-text)]">모든 사용자</strong></div>
+            </div>
+
+            <p class="text-[12px] text-[var(--ink-secondary)] leading-relaxed">
+              처음 배포할 때 Google 보안 경고 창이 뜨면 <strong>액세스 승인 → 본인 계정 선택 → 왼쪽 아래 '고급' → 'EnglishStudio API(으)로 이동(안전하지 않음)' → 허용</strong> 순서로 승인하면 웹 앱 URL이 발급돼요.
+            </p>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="p-4 sm:p-5 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
+            <div class="space-y-1">
+              <p class="text-[14px] font-bold text-[var(--ink-primary)]">4단계 · 발급된 웹 앱 URL 입력 예시 &amp; 연결하기</p>
+              <p class="text-[13px] text-[var(--ink-secondary)]">발급된 <strong>웹 앱 URL</strong>을 복사해 위 입력칸에 붙여넣고 <strong>연결 테스트 → 연결 및 불러오기</strong>를 순서대로 눌러 주세요.</p>
+            </div>
+
+            <div class="rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5 space-y-2 text-[12px]">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-[6px] font-semibold bg-[var(--accent-success-weak)] text-[var(--accent-success)] w-fit shrink-0">올바른 URL 예시</span>
+                <code class="font-mono text-[var(--ink-primary)] break-all">https://script.google.com/macros/s/AKfycbx.../exec</code>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-[6px] font-semibold bg-[var(--accent-danger-weak)] text-[var(--accent-danger)] w-fit shrink-0">오류 나는 URL 예시</span>
+                <code class="font-mono text-[var(--ink-tertiary)] break-all">.../projects/.../edit (편집기 주소) 또는 .../dev (테스트 배포 주소)</code>
+              </div>
+            </div>
+
+            <p class="text-[12px] text-[var(--ink-tertiary)] leading-relaxed">
+              💡 <strong>참고:</strong> <code>Code.gs</code>를 수정했거나 권한을 바꾼 뒤에는 <strong>배포 → 배포 관리 → 수정(연필 아이콘) → 버전: 새 버전</strong>으로 다시 배포해야 반영돼요. 쓰기 보호가 필요하면 Apps Script 프로젝트 설정 → 스크립트 속성에 <code>API_TOKEN</code>을 추가하고 위 토큰 입력칸에 동일하게 입력하세요.
+            </p>
           </div>
         </div>
       </div>
@@ -1124,6 +1612,72 @@ function doPost(e) {
     </form>
   </div>
 
+  <!-- MODAL: ADD NEW PASSAGE -->
+  <div id="modal-add-passage" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-overlay)]" role="dialog" aria-modal="true" aria-labelledby="modal-add-passage-title">
+    <form id="form-add-passage" class="surface-card w-full max-w-2xl rounded-[20px] p-6 shadow-[var(--shadow-3)] space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="modal-add-passage-title" class="text-[18px] font-bold text-[var(--ink-primary)] tracking-[-0.015em]">새 긴 지문 추가하기</h3>
+          <p class="text-[13px] text-[var(--ink-secondary)] mt-1">입력한 지문은 Google Sheets의 <code>Passages</code> 탭에 저장돼요.</p>
+        </div>
+        <button type="button" id="btn-close-add-passage" class="btn-press w-9 h-9 rounded-[10px] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] flex items-center justify-center" aria-label="닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-passage-title" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">지문 제목</label>
+        <input id="add-passage-title" required placeholder="예: AI and the Future of Work" class="field-input w-full h-11 px-3.5 text-[14px]">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label for="add-passage-category" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">카테고리 영문 키</label>
+          <input id="add-passage-category" placeholder="예: Tech" class="field-input w-full h-11 px-3.5 text-[14px]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="add-passage-category-ko" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">카테고리 표시명</label>
+          <input id="add-passage-category-ko" placeholder="예: 기술 · AI 시사" class="field-input w-full h-11 px-3.5 text-[14px]">
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-passage-en" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">영어 지문 본문 <span class="font-normal text-[var(--ink-tertiary)]">(문단 사이를 빈 줄(Enter 두 번)로 구분하세요)</span></label>
+        <textarea id="add-passage-en" required rows="5" placeholder="첫 번째 문단을 입력하세요.&#10;&#10;두 번째 문단을 입력하세요." class="field-input w-full p-3.5 text-[14px] leading-relaxed resize-y"></textarea>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-passage-ko" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">우리말 해석 <span class="font-normal text-[var(--ink-tertiary)]">(선택 · 문단별 빈 줄 구분)</span></label>
+        <textarea id="add-passage-ko" rows="4" placeholder="문단별 우리말 해석을 입력하면 한·영 대조 학습이 가능해요." class="field-input w-full p-3.5 text-[14px] leading-relaxed resize-y"></textarea>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="add-passage-vocab" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">핵심 어휘 <span class="font-normal text-[var(--ink-tertiary)]">(줄마다 '영문 : 한국어 뜻' · 지문 내 자동 밑줄 및 빈칸 출제)</span></label>
+        <textarea id="add-passage-vocab" rows="3" placeholder="take over : 떠맡다, 인계받다&#10;keep up with : ~을 따라잡다" class="field-input w-full p-3.5 text-[14px] resize-y"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label for="add-passage-question" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">토론 / 생각 질문 <span class="font-normal text-[var(--ink-tertiary)]">(선택)</span></label>
+          <input id="add-passage-question" placeholder="예: Would you welcome AI as an assistant?" class="field-input w-full h-11 px-3.5 text-[14px]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="add-passage-note" class="block text-[13px] font-semibold text-[var(--ink-secondary)]">학습 메모 <span class="font-normal text-[var(--ink-tertiary)]">(선택)</span></label>
+          <input id="add-passage-note" placeholder="글의 구조나 문법 포인트를 적어 주세요" class="field-input w-full h-11 px-3.5 text-[14px]">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-add-passage" class="btn-press btn-secondary h-11 px-4 rounded-[12px] text-[14px] font-semibold">
+          취소
+        </button>
+        <button type="submit" id="btn-submit-add-passage" class="btn-press btn-primary h-11 px-5 rounded-[12px] text-[14px] font-bold">
+          Passages 시트에 저장하기
+        </button>
+      </div>
+    </form>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
     <div class="bg-[var(--toast-bg)] text-[var(--toast-text)] border border-[var(--border-hairline)] px-4 py-3 rounded-[14px] shadow-[var(--shadow-toast)] flex items-center gap-2 text-[13px] font-medium">
@@ -1134,17 +1688,19 @@ function doPost(e) {
 
   <!-- SCRIPT LOGIC -->
   <script>
-    // Apps Script Web App URL (set after deploying apps-script/Code.gs, or configure in-app via '연동 설정')
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxgq9NDE2CRVL9ym-NCemWj4-Lp82tbpbjpVXmgUnUwunqTzTSwWn3qefRlB2A_hEoWKw/exec";
+    // Apps Script Web App URL (initially empty; user connects their own Google Sheet in '시트 연동')
+    const DEFAULT_APPS_SCRIPT_URL = "";
     const STORAGE_KEYS = {
       apiUrl: "englishStudioApiUrl",
       apiToken: "englishStudioApiToken",
       cache: "englishStudioSentencesCache_v1",
-      bookmarks: "englishStudioBookmarks_v1"
+      bookmarks: "englishStudioBookmarks_v1",
+      passageNotes: "englishStudioPassageNotes_v1"
     };
 
-    // Dynamic sentences loaded from Google Sheets (no hardcoded sentences)
+    // Dynamic data loaded from Google Sheets (no hardcoded sentences or passages)
     let SENTENCES = [];
+    let PASSAGES = [];
 
     // APPLICATION STATE
     let currentTab = "flashcard";
@@ -1159,6 +1715,21 @@ function doPost(e) {
       totalAttempts: 0,
       correctCount: 0
     };
+
+    // Reading Comprehension State
+    let currentPassageIndex = 0;
+    let readingMode = 'en'; // 'en' | 'bilingual' | 'cloze'
+    let showReadingKo = false;
+    let isReadingPlaying = false;
+    let readingSentenceIndex = -1;
+    let readingRepeatCount = 1; // 1, 3, or 0 (infinite loop)
+    let readingRepeatDone = 0;
+    let readingGapSeconds = 0;
+    let readingTimerId = null;
+    let readingSentencesFlat = [];
+    let activeVocabPopover = null;
+    let clozeBlanks = [];
+    let clozeFocusedIndex = 0;
 
     // Speech Recognition instance
     let recognition = null;
@@ -1226,23 +1797,46 @@ function doPost(e) {
       };
     }
 
+    function normalizePassageItem(raw, idx) {
+      const category = String(raw.category || "Reading").trim();
+      const categoryKo = String(raw.categoryKo || category).trim();
+      const parsedId = Number(raw.id);
+      const id = !isNaN(parsedId) && parsedId > 0 ? parsedId : (idx + 1);
+      return {
+        id: id,
+        title: String(raw.title || `Passage #${id}`).trim(),
+        category: category,
+        categoryKo: categoryKo,
+        en: String(raw.en || "").trim(),
+        ko: String(raw.ko || "").trim(),
+        keyVocab: parseKeyVocabInput(raw.keyVocab),
+        question: String(raw.question || "").trim(),
+        note: String(raw.note || "").trim()
+      };
+    }
+
     function readCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.cache);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.sentences)) return null;
-        return parsed;
+        return {
+          updatedAt: parsed.updatedAt,
+          sentences: parsed.sentences,
+          passages: Array.isArray(parsed.passages) ? parsed.passages : []
+        };
       } catch (e) {
         return null;
       }
     }
 
-    function writeCache(sentences, updatedAt) {
+    function writeCache(sentences, updatedAt, passages = []) {
       try {
         localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({
           updatedAt: updatedAt || new Date().toISOString(),
-          sentences: sentences
+          sentences: sentences,
+          passages: Array.isArray(passages) ? passages : []
         }));
       } catch (e) {
         // Ignore storage quota errors
@@ -1427,7 +2021,11 @@ function doPost(e) {
       const subtitle = document.getElementById('header-subtitle');
       const datalist = document.getElementById('category-key-options');
 
-      if (badge) badge.textContent = `${SENTENCES.length}문장`;
+      if (badge) {
+        badge.textContent = PASSAGES.length > 0
+          ? `${SENTENCES.length}문장 · ${PASSAGES.length}지문`
+          : `${SENTENCES.length}문장`;
+      }
 
       if (SENTENCES.length === 0) {
         bar.innerHTML = `<span class="text-[13px] text-[var(--ink-tertiary)] px-1">불러온 카테고리가 여기에 표시돼요</span>`;
@@ -1768,13 +2366,14 @@ function doPost(e) {
 
       if (meta) {
         if (cached) {
-          meta.textContent = `로컬 캐시: ${cached.sentences.length}문장 (마지막 동기화: ${new Date(cached.updatedAt).toLocaleString('ko-KR')})`;
+          const cachedPassageLabel = cached.passages && cached.passages.length > 0 ? ` · ${cached.passages.length}지문` : '';
+          meta.textContent = `로컬 캐시: ${cached.sentences.length}문장${cachedPassageLabel} (마지막 동기화: ${new Date(cached.updatedAt).toLocaleString('ko-KR')})`;
         } else {
           meta.textContent = '로컬 캐시 없음';
         }
       }
 
-      const isConnected = SENTENCES.length > 0 && lastLoadStatus !== 'error';
+      const isConnected = (SENTENCES.length > 0 || PASSAGES.length > 0) && lastLoadStatus !== 'error';
       if (dot) {
         if (isConnected) {
           dot.className = 'w-2 h-2 rounded-full bg-[var(--accent-success)]';
@@ -1786,9 +2385,10 @@ function doPost(e) {
       }
 
       if (badge) {
-        if (lastLoadStatus === 'connected' || (SENTENCES.length > 0 && lastLoadStatus !== 'error')) {
+        if (lastLoadStatus === 'connected' || ((SENTENCES.length > 0 || PASSAGES.length > 0) && lastLoadStatus !== 'error')) {
           badge.className = 'px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-success-weak)] text-[var(--accent-success)]';
-          badge.textContent = `연결됨 (${SENTENCES.length}문장)`;
+          const passageSuffix = PASSAGES.length > 0 ? ` · ${PASSAGES.length}지문` : '';
+          badge.textContent = `연결됨 (${SENTENCES.length}문장${passageSuffix})`;
         } else if (lastLoadStatus === 'error') {
           badge.className = 'px-2.5 py-0.5 rounded-[6px] text-[12px] font-semibold bg-[var(--accent-danger-weak)] text-[var(--accent-danger)]';
           badge.textContent = '연결 오류';
@@ -1839,8 +2439,474 @@ function doPost(e) {
       }
     }
 
+    // =========================================================================
+    // READING COMPREHENSION HELPERS (PASSAGES)
+    // =========================================================================
+    function splitParagraphs(text) {
+      return String(text || '')
+        .split(/\r?\n\s*\r?\n+/)
+        .map(p => p.replace(/\r?\n/g, ' ').trim())
+        .filter(Boolean);
+    }
+
+    function splitSentences(paragraphText) {
+      const clean = String(paragraphText || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const abbr = new Set(['e.g.', 'i.e.', 'dr.', 'mr.', 'mrs.', 'ms.', 'u.s.', 'u.k.', 'vs.', 'no.', 'etc.', 'prof.']);
+      const results = [];
+      let start = 0;
+      const re = /([.?!])(["'”’)\]]*)(?=\s+|$)/g;
+      let match;
+      while ((match = re.exec(clean)) !== null) {
+        const endPos = match.index + match[0].length;
+        const candidateSlice = clean.slice(start, endPos).trim();
+        const lastToken = (candidateSlice.split(/\s+/).pop() || '').replace(/["'”’)\]]+$/, '').toLowerCase();
+        if (abbr.has(lastToken)) continue;
+        // Skip decimal numbers like 1.5
+        if (match[1] === '.' && match.index > 0 && /\d/.test(clean[match.index - 1]) && endPos < clean.length && /\d/.test(clean[endPos])) {
+          continue;
+        }
+        if (candidateSlice) results.push(candidateSlice);
+        start = endPos;
+        while (start < clean.length && /\s/.test(clean[start])) start++;
+      }
+      if (start < clean.length) {
+        const rest = clean.slice(start).trim();
+        if (rest) results.push(rest);
+      }
+      return results;
+    }
+
+    function escapeRegExp(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function getMatchableVocab(vocabList) {
+      return (Array.isArray(vocabList) ? vocabList : [])
+        .filter(v => v && v.en && !/[~+]/.test(v.en))
+        .slice()
+        .sort((a, b) => b.en.length - a.en.length);
+    }
+
+    function tokenizeVocabSegments(text, vocabList) {
+      const str = String(text || '');
+      const sorted = getMatchableVocab(vocabList);
+      if (!str || sorted.length === 0) {
+        return str ? [{ type: 'text', text: str }] : [];
+      }
+
+      const vocabByLower = new Map();
+      sorted.forEach(v => {
+        const key = v.en.toLowerCase();
+        if (!vocabByLower.has(key)) vocabByLower.set(key, v);
+      });
+
+      const pattern = sorted.map(v => escapeRegExp(v.en)).join('|');
+      const regex = new RegExp(`(${pattern})`, 'gi');
+      const segments = [];
+      let cursor = 0;
+      let m;
+
+      while ((m = regex.exec(str)) !== null) {
+        const start = m.index;
+        const matchedText = m[0];
+        const end = start + matchedText.length;
+        const prevChar = start > 0 ? str[start - 1] : '';
+        const nextChar = end < str.length ? str[end] : '';
+        const prevBoundary = !prevChar || !/[A-Za-z0-9_]/.test(prevChar);
+        const nextBoundary = !nextChar || !/[A-Za-z0-9_]/.test(nextChar);
+
+        if (!prevBoundary || !nextBoundary) {
+          regex.lastIndex = start + 1;
+          continue;
+        }
+
+        if (start > cursor) {
+          segments.push({ type: 'text', text: str.slice(cursor, start) });
+        }
+        segments.push({
+          type: 'vocab',
+          text: matchedText,
+          vocab: vocabByLower.get(matchedText.toLowerCase()) || { en: matchedText, ko: '' }
+        });
+        cursor = end;
+      }
+
+      if (cursor < str.length) {
+        segments.push({ type: 'text', text: str.slice(cursor) });
+      }
+      return segments;
+    }
+
+    function renderHighlightedText(text, vocabList) {
+      return tokenizeVocabSegments(text, vocabList).map(seg => {
+        if (seg.type === 'text') return escapeHtml(seg.text);
+        const isActive = activeVocabPopover && activeVocabPopover.en.toLowerCase() === seg.vocab.en.toLowerCase();
+        return `<button type="button" class="vocab-mark${isActive ? ' is-active' : ''}" data-vocab-en="${escapeHtml(seg.vocab.en)}" data-vocab-ko="${escapeHtml(seg.vocab.ko || '')}">${escapeHtml(seg.text)}</button>`;
+      }).join('');
+    }
+
+    function updateReadingPlaybackUI() {
+      const playBtn = document.getElementById('btn-reading-play');
+      const playLabel = document.getElementById('reading-play-label');
+      if (playLabel) {
+        playLabel.textContent = isReadingPlaying ? '재생 정지' : '전체 듣기';
+      }
+      if (playBtn) {
+        playBtn.classList.toggle('bg-[var(--accent-danger)]', isReadingPlaying);
+      }
+      document.querySelectorAll('#reading-body .reading-sentence').forEach(el => {
+        const idx = Number(el.getAttribute('data-reading-sent-idx'));
+        const active = isReadingPlaying && idx === readingSentenceIndex;
+        el.classList.toggle('is-speaking', active);
+        if (active) {
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    }
+
+    function stopReadingPlayback() {
+      if (readingTimerId) {
+        clearTimeout(readingTimerId);
+        readingTimerId = null;
+      }
+      if (isReadingPlaying && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isReadingPlaying = false;
+      readingSentenceIndex = -1;
+      readingRepeatDone = 0;
+      updateReadingPlaybackUI();
+    }
+
+    function speakReadingFrom(startIdx = 0) {
+      if (readingSentencesFlat.length === 0) return;
+      if (readingTimerId) {
+        clearTimeout(readingTimerId);
+        readingTimerId = null;
+      }
+      isReadingPlaying = true;
+      readingSentenceIndex = Math.max(0, Math.min(startIdx, readingSentencesFlat.length - 1));
+      readingRepeatDone = 0;
+
+      function playCurrentStep() {
+        if (!isReadingPlaying || readingSentenceIndex < 0 || readingSentenceIndex >= readingSentencesFlat.length) {
+          stopReadingPlayback();
+          return;
+        }
+        updateReadingPlaybackUI();
+        const text = readingSentencesFlat[readingSentenceIndex];
+        speakText(text, () => {
+          if (!isReadingPlaying) return;
+          readingRepeatDone++;
+          const delayMs = readingGapSeconds > 0 ? readingGapSeconds * 1000 : 280;
+
+          if (readingRepeatCount === 3 && readingRepeatDone < 3) {
+            readingTimerId = setTimeout(playCurrentStep, delayMs);
+            return;
+          }
+
+          readingRepeatDone = 0;
+          if (readingSentenceIndex + 1 < readingSentencesFlat.length) {
+            readingSentenceIndex++;
+            readingTimerId = setTimeout(playCurrentStep, delayMs);
+          } else if (readingRepeatCount === 0) {
+            readingSentenceIndex = 0;
+            readingTimerId = setTimeout(playCurrentStep, delayMs);
+          } else {
+            stopReadingPlayback();
+            showToast('지문 듣기를 완료했어요.');
+          }
+        });
+      }
+      playCurrentStep();
+    }
+
+    function openVocabPopover(en, ko) {
+      activeVocabPopover = { en: en || '', ko: ko || '' };
+      const box = document.getElementById('reading-vocab-popover');
+      document.getElementById('vocab-popover-en').textContent = activeVocabPopover.en;
+      document.getElementById('vocab-popover-ko').textContent = activeVocabPopover.ko ? `— ${activeVocabPopover.ko}` : '';
+      box.classList.remove('hidden');
+      document.querySelectorAll('#reading-body .vocab-mark').forEach(el => {
+        const val = (el.getAttribute('data-vocab-en') || '').toLowerCase();
+        el.classList.toggle('is-active', val === activeVocabPopover.en.toLowerCase());
+      });
+    }
+
+    function closeVocabPopover() {
+      activeVocabPopover = null;
+      const box = document.getElementById('reading-vocab-popover');
+      if (box) box.classList.add('hidden');
+      document.querySelectorAll('#reading-body .vocab-mark.is-active').forEach(el => el.classList.remove('is-active'));
+    }
+
+    function loadPassageNotesMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.passageNotes);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePassageNote(passageId, noteText) {
+      try {
+        const map = loadPassageNotesMap();
+        map[String(passageId)] = noteText;
+        localStorage.setItem(STORAGE_KEYS.passageNotes, JSON.stringify(map));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function gradeClozeQuiz() {
+      if (clozeBlanks.length === 0) return;
+      let correct = 0;
+      const inputs = document.querySelectorAll('#reading-body .cloze-input');
+      inputs.forEach(input => {
+        const idx = Number(input.getAttribute('data-blank-idx'));
+        const blank = clozeBlanks[idx];
+        if (!blank) return;
+        const ok = normalize(input.value) === normalize(blank.answer);
+        input.classList.remove('is-correct', 'is-wrong');
+        input.classList.add(ok ? 'is-correct' : 'is-wrong');
+        if (ok) {
+          correct++;
+        } else {
+          input.title = `정답: ${blank.answer}`;
+        }
+      });
+
+      const pct = Math.round((correct / clozeBlanks.length) * 100);
+      const badge = document.getElementById('reading-cloze-score');
+      badge.textContent = `${correct} / ${clozeBlanks.length} 정답 (${pct}%)`;
+      badge.className = pct === 100
+        ? 'px-3 py-1 rounded-[8px] text-[13px] font-bold tabular-nums bg-[var(--accent-success-weak)] text-[var(--accent-success)]'
+        : 'px-3 py-1 rounded-[8px] text-[13px] font-bold tabular-nums bg-[var(--accent-warning-weak)] text-[var(--accent-warning)]';
+      badge.classList.remove('hidden');
+      showToast(pct === 100 ? '모든 빈칸을 정확히 맞혔어요!' : `${clozeBlanks.length}개 중 ${correct}개 맞혔어요.`);
+    }
+
+    function revealClozeQuiz() {
+      document.querySelectorAll('#reading-body .cloze-input').forEach(input => {
+        const idx = Number(input.getAttribute('data-blank-idx'));
+        const blank = clozeBlanks[idx];
+        if (!blank) return;
+        input.value = blank.answer;
+        input.classList.remove('is-wrong');
+        input.classList.add('is-correct');
+      });
+      const badge = document.getElementById('reading-cloze-score');
+      badge.textContent = `정답 확인 (${clozeBlanks.length} / ${clozeBlanks.length})`;
+      badge.className = 'px-3 py-1 rounded-[8px] text-[13px] font-bold tabular-nums bg-[var(--accent-primary-weak)] text-[var(--accent-primary-text)]';
+      badge.classList.remove('hidden');
+    }
+
+    function resetClozeQuiz() {
+      clozeFocusedIndex = 0;
+      document.querySelectorAll('#reading-body .cloze-input').forEach(input => {
+        input.value = '';
+        input.title = '';
+        input.classList.remove('is-correct', 'is-wrong');
+      });
+      document.getElementById('reading-cloze-score').classList.add('hidden');
+      document.querySelectorAll('#reading-cloze-bank .cloze-bank-chip').forEach(chip => {
+        chip.classList.remove('opacity-40');
+      });
+    }
+
+    function renderReadingView() {
+      const emptyEl = document.getElementById('reading-empty-state');
+      const workspaceEl = document.getElementById('reading-workspace');
+      if (!emptyEl || !workspaceEl) return;
+
+      if (PASSAGES.length === 0) {
+        emptyEl.classList.remove('hidden');
+        workspaceEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      workspaceEl.classList.remove('hidden');
+
+      if (currentPassageIndex >= PASSAGES.length || currentPassageIndex < 0) {
+        currentPassageIndex = 0;
+      }
+      const p = PASSAGES[currentPassageIndex];
+
+      // Selector & Meta
+      const selectEl = document.getElementById('reading-passage-select');
+      selectEl.innerHTML = PASSAGES.map((item, idx) =>
+        `<option value="${idx}"${idx === currentPassageIndex ? ' selected' : ''}>#${item.id} · ${escapeHtml(item.title)}</option>`
+      ).join('');
+      document.getElementById('reading-count-badge').textContent = `총 ${PASSAGES.length}편`;
+      document.getElementById('reading-category-badge').textContent = p.categoryKo || p.category;
+      document.getElementById('reading-title').textContent = p.title;
+
+      const enParagraphs = splitParagraphs(p.en);
+      const koParagraphs = splitParagraphs(p.ko);
+      const totalWords = (p.en.match(/\b[\w'’-]+\b/g) || []).length;
+
+      readingSentencesFlat = [];
+      const enSentenceGroups = enParagraphs.map(par => {
+        const sents = splitSentences(par);
+        return sents.map(text => {
+          const flatIdx = readingSentencesFlat.length;
+          readingSentencesFlat.push(text);
+          return { text, flatIdx };
+        });
+      });
+
+      document.getElementById('reading-meta-stats').textContent =
+        `${enParagraphs.length}문단 · ${readingSentencesFlat.length}문장 · ${totalWords}단어`;
+
+      // Mode buttons active state
+      const modeMap = {
+        en: document.getElementById('btn-reading-mode-en'),
+        bilingual: document.getElementById('btn-reading-mode-bilingual'),
+        cloze: document.getElementById('btn-reading-mode-cloze')
+      };
+      Object.entries(modeMap).forEach(([key, btn]) => {
+        if (!btn) return;
+        btn.className = key === readingMode
+          ? 'reading-mode-btn px-3 py-1.5 rounded-[9px] bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[var(--shadow-1)] transition-all'
+          : 'reading-mode-btn px-3 py-1.5 rounded-[9px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-all';
+      });
+
+      const toggleKoBtn = document.getElementById('btn-reading-toggle-ko');
+      toggleKoBtn.classList.toggle('hidden', readingMode !== 'en');
+      toggleKoBtn.textContent = showReadingKo ? '해석 숨기기' : '해석 보기';
+
+      const koPanel = document.getElementById('reading-ko-panel');
+      const koTextWrap = document.getElementById('reading-ko-text');
+      const clozeControls = document.getElementById('reading-cloze-controls');
+      const bodyEl = document.getElementById('reading-body');
+
+      if (readingMode === 'en') {
+        clozeControls.classList.add('hidden');
+        bodyEl.innerHTML = enSentenceGroups.map(group => {
+          const sentHtml = group.map(item =>
+            `<span class="reading-sentence" data-reading-sent-idx="${item.flatIdx}">${renderHighlightedText(item.text, p.keyVocab)}</span>`
+          ).join(' ');
+          return `<p class="leading-[1.9]">${sentHtml}</p>`;
+        }).join('');
+
+        if (showReadingKo && koParagraphs.length > 0) {
+          koTextWrap.innerHTML = koParagraphs.map(kp => `<p>${escapeHtml(kp)}</p>`).join('');
+          koPanel.classList.remove('hidden');
+        } else {
+          koPanel.classList.add('hidden');
+        }
+      } else if (readingMode === 'bilingual') {
+        clozeControls.classList.add('hidden');
+        koPanel.classList.add('hidden');
+        bodyEl.innerHTML = enSentenceGroups.map((group, pIdx) => {
+          const koPar = koParagraphs[pIdx] || '';
+          const koSents = koPar ? splitSentences(koPar) : [];
+          if (koSents.length === group.length && group.length > 0) {
+            const rowsHtml = group.map((item, sIdx) => `
+              <div class="p-3.5 rounded-[14px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-1.5">
+                <p class="text-[16px] leading-[1.7] text-[var(--ink-primary)]">
+                  <span class="reading-sentence" data-reading-sent-idx="${item.flatIdx}">${renderHighlightedText(item.text, p.keyVocab)}</span>
+                </p>
+                <p class="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">${escapeHtml(koSents[sIdx])}</p>
+              </div>
+            `).join('');
+            return `<div class="space-y-2.5"><span class="inline-block text-[11px] font-bold text-[var(--ink-tertiary)] uppercase tracking-wider">문단 ${pIdx + 1}</span>${rowsHtml}</div>`;
+          }
+
+          const enParHtml = group.map(item =>
+            `<span class="reading-sentence" data-reading-sent-idx="${item.flatIdx}">${renderHighlightedText(item.text, p.keyVocab)}</span>`
+          ).join(' ');
+          return `
+            <div class="p-4 rounded-[16px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
+              <span class="inline-block text-[11px] font-bold text-[var(--ink-tertiary)] uppercase tracking-wider">문단 ${pIdx + 1}</span>
+              <p class="text-[16px] leading-[1.75] text-[var(--ink-primary)]">${enParHtml}</p>
+              ${koPar ? `<p class="text-[13px] leading-[1.65] text-[var(--ink-secondary)] pt-2 border-t border-[var(--border-hairline)]">${escapeHtml(koPar)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        // Cloze quiz mode
+        koPanel.classList.add('hidden');
+        clozeBlanks = [];
+        clozeFocusedIndex = 0;
+        document.getElementById('reading-cloze-score').classList.add('hidden');
+
+        bodyEl.innerHTML = enSentenceGroups.map(group => {
+          const sentHtml = group.map(item => {
+            const segs = tokenizeVocabSegments(item.text, p.keyVocab);
+            const inner = segs.map(seg => {
+              if (seg.type === 'text') return escapeHtml(seg.text);
+              const blankIdx = clozeBlanks.length;
+              clozeBlanks.push({ index: blankIdx, answer: seg.text, vocab: seg.vocab });
+              const widthCh = Math.max(8, Math.min(24, seg.text.length + 2));
+              return `<input type="text" class="cloze-input" data-blank-idx="${blankIdx}" style="width:${widthCh}ch" placeholder="(${blankIdx + 1})" autocomplete="off" spellcheck="false" aria-label="빈칸 ${blankIdx + 1}">`;
+            }).join('');
+            return `<span class="reading-sentence" data-reading-sent-idx="${item.flatIdx}">${inner}</span>`;
+          }).join(' ');
+          return `<p class="leading-[2.05]">${sentHtml}</p>`;
+        }).join('');
+
+        const bankEl = document.getElementById('reading-cloze-bank');
+        if (clozeBlanks.length === 0) {
+          bankEl.innerHTML = `<span class="text-[13px] text-[var(--ink-tertiary)]">이 지문에는 자동 출제할 핵심 표현이 없어요. 시트에서 keyVocab을 추가해 보세요.</span>`;
+        } else {
+          const shuffled = fisherYatesShuffle(clozeBlanks.map((b, i) => ({ chipIdx: i, answer: b.answer, ko: b.vocab.ko })));
+          bankEl.innerHTML = shuffled.map(chip => `
+            <button type="button" class="cloze-bank-chip btn-press px-3 py-1.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] hover:border-[var(--accent-primary)] text-[13px] font-semibold text-[var(--ink-primary)]" data-chip-answer="${escapeHtml(chip.answer)}" data-chip-id="${chip.chipIdx}">
+              ${escapeHtml(chip.answer)}
+            </button>
+          `).join('');
+        }
+        clozeControls.classList.remove('hidden');
+      }
+
+      // Vocab summary chips
+      const vocabChipsEl = document.getElementById('reading-vocab-chips');
+      const vocabSectionEl = document.getElementById('reading-vocab-section');
+      if (p.keyVocab.length > 0) {
+        vocabSectionEl.classList.remove('hidden');
+        vocabChipsEl.innerHTML = p.keyVocab.map(v => `
+          <button type="button" class="reading-vocab-chip btn-press px-3 py-1.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] hover:border-[var(--accent-primary)] text-[12px] text-[var(--ink-primary)] flex items-center gap-1.5" data-vocab-en="${escapeHtml(v.en)}" data-vocab-ko="${escapeHtml(v.ko || '')}">
+            <span class="font-bold text-[var(--accent-primary-text)]">${escapeHtml(v.en)}</span>
+            ${v.ko ? `<span class="text-[var(--ink-secondary)]">${escapeHtml(v.ko)}</span>` : ''}
+          </button>
+        `).join('');
+      } else {
+        vocabSectionEl.classList.add('hidden');
+      }
+
+      // Study note
+      const noteBox = document.getElementById('reading-note-box');
+      if (p.note) {
+        document.getElementById('reading-note-text').textContent = p.note;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      // Discussion Question & local note
+      const qCard = document.getElementById('reading-question-card');
+      if (p.question) {
+        document.getElementById('reading-question-text').textContent = p.question;
+        const notesMap = loadPassageNotesMap();
+        document.getElementById('reading-question-answer').value = notesMap[String(p.id)] || '';
+        qCard.classList.remove('hidden');
+      } else {
+        qCard.classList.add('hidden');
+      }
+
+      updateReadingPlaybackUI();
+    }
+
     // TAB SWITCHING
     function switchTab(tabName) {
+      if (tabName !== 'reading') {
+        stopReadingPlayback();
+      }
       currentTab = tabName;
       document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.nav-tab').forEach(el => {
@@ -1859,7 +2925,7 @@ function doPost(e) {
         return;
       }
 
-      if (SENTENCES.length === 0) {
+      if (SENTENCES.length === 0 && PASSAGES.length === 0) {
         if (lastLoadStatus === 'loading') showDataState('loading');
         else if (lastLoadStatus === 'error') showDataState('error', lastLoadError);
         else showDataState('setup');
@@ -1872,34 +2938,43 @@ function doPost(e) {
 
       if (tabName === 'list') {
         renderAllSentencesList();
+      } else if (tabName === 'reading') {
+        renderReadingView();
       }
     }
 
-    function applySentences(list) {
+    function applySentences(list, passagesList = null) {
       SENTENCES = list.map(normalizeSentenceItem).filter(s => s.en || s.ko);
+      if (Array.isArray(passagesList)) {
+        PASSAGES = passagesList.map(normalizePassageItem).filter(p => p.title || p.en || p.ko);
+        if (currentPassageIndex >= PASSAGES.length) currentPassageIndex = 0;
+      }
       renderCategoryChips();
       rebuildActiveList();
       updateUI();
       updateConnectIndicators();
-      if (SENTENCES.length > 0 && currentTab !== 'connect') {
+      if (currentTab === 'reading') {
+        showDataState(null);
+        renderReadingView();
+      } else if ((SENTENCES.length > 0 || PASSAGES.length > 0) && currentTab !== 'connect') {
         showDataState(null);
         switchTab(currentTab);
       }
     }
 
-    // LOAD SENTENCES FROM GOOGLE APPS SCRIPT (STALE-WHILE-REVALIDATE)
+    // LOAD SENTENCES & PASSAGES FROM GOOGLE APPS SCRIPT (STALE-WHILE-REVALIDATE)
     async function loadSentences({ force = false } = {}) {
       const cached = readCache();
-      if (cached && cached.sentences.length > 0 && SENTENCES.length === 0) {
+      if (cached && (cached.sentences.length > 0 || (cached.passages && cached.passages.length > 0)) && SENTENCES.length === 0 && PASSAGES.length === 0) {
         lastLoadStatus = 'connected';
-        applySentences(cached.sentences);
+        applySentences(cached.sentences, cached.passages || []);
       }
 
       const apiUrl = getApiUrl();
       if (!apiUrl) {
-        lastLoadStatus = SENTENCES.length === 0 ? 'setup' : lastLoadStatus;
+        lastLoadStatus = (SENTENCES.length === 0 && PASSAGES.length === 0) ? 'setup' : lastLoadStatus;
         updateConnectIndicators();
-        if (SENTENCES.length === 0 && currentTab !== 'connect') {
+        if (SENTENCES.length === 0 && PASSAGES.length === 0 && currentTab !== 'connect') {
           showDataState('setup');
         } else if (force) {
           showToast('Apps Script 연동 URL을 먼저 입력해 주세요.', '!');
@@ -1908,7 +2983,7 @@ function doPost(e) {
         return;
       }
 
-      if (SENTENCES.length === 0) {
+      if (SENTENCES.length === 0 && PASSAGES.length === 0) {
         lastLoadStatus = 'loading';
         if (currentTab !== 'connect') {
           showDataState('loading');
@@ -1933,21 +3008,23 @@ function doPost(e) {
           throw new Error((data && data.error) || '올바른 JSON 응답 형식이 아닙니다.');
         }
 
-        const nextSerialized = JSON.stringify(data.sentences);
-        const prevSerialized = cached ? JSON.stringify(cached.sentences) : '';
+        const nextPassages = Array.isArray(data.passages) ? data.passages : [];
+        const nextSerialized = JSON.stringify({ sentences: data.sentences, passages: nextPassages });
+        const prevSerialized = cached ? JSON.stringify({ sentences: cached.sentences, passages: cached.passages || [] }) : '';
 
         lastLoadStatus = 'connected';
         lastLoadError = '';
-        writeCache(data.sentences, data.updatedAt);
+        writeCache(data.sentences, data.updatedAt, nextPassages);
 
-        if (force || nextSerialized !== prevSerialized || SENTENCES.length === 0) {
-          applySentences(data.sentences);
-          if (data.sentences.length === 0) {
+        if (force || nextSerialized !== prevSerialized || (SENTENCES.length === 0 && PASSAGES.length === 0)) {
+          applySentences(data.sentences, nextPassages);
+          if (data.sentences.length === 0 && nextPassages.length === 0) {
             lastLoadStatus = 'error';
             lastLoadError = '시트에 등록된 문장이 없어요. "문장 추가"로 첫 문장을 등록해 보세요.';
             if (currentTab !== 'connect') showDataState('error', lastLoadError);
           } else if (force || prevSerialized) {
-            showToast(`Google Sheets에서 ${SENTENCES.length}문장을 동기화했어요.`);
+            const pToast = PASSAGES.length > 0 ? ` · ${PASSAGES.length}지문` : '';
+            showToast(`Google Sheets에서 ${SENTENCES.length}문장${pToast}을 동기화했어요.`);
           }
         } else {
           updateConnectIndicators();
@@ -1957,7 +3034,7 @@ function doPost(e) {
         lastLoadStatus = 'error';
         lastLoadError = `데이터를 불러오지 못했어요 (${err.message}). 시트 연동 탭에서 배포 설정을 확인해 주세요.`;
         updateConnectIndicators();
-        if (SENTENCES.length === 0 && currentTab !== 'connect') {
+        if (SENTENCES.length === 0 && PASSAGES.length === 0 && currentTab !== 'connect') {
           showDataState('error', lastLoadError);
         } else if (force) {
           showToast('동기화에 실패했어요. 시트 연동 설정을 확인해 주세요.', '!');
@@ -1974,7 +3051,14 @@ function doPost(e) {
 
       if (!url) {
         resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-warning-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
-        resultBox.textContent = '먼저 Apps Script 웹 앱 URL을 입력해 주세요.';
+        resultBox.textContent = '먼저 Apps Script 웹 앱 URL을 입력해 주세요. 아래 가이드를 따라 내 시트의 /exec 주소를 발급받을 수 있어요.';
+        resultBox.classList.remove('hidden');
+        return;
+      }
+
+      if (url.includes('/dev') && !url.includes('/exec')) {
+        resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-warning-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
+        resultBox.textContent = '테스트 주소(/dev) 대신 "배포 → 새 배포"로 발급된 웹 앱 URL(/exec)을 입력해 주세요.';
         resultBox.classList.remove('hidden');
         return;
       }
@@ -1996,11 +3080,13 @@ function doPost(e) {
           throw new Error((data && data.error) || 'JSON 형식이 올바르지 않아요.');
         }
 
+        const pCount = Array.isArray(data.passages) ? data.passages.length : 0;
+        const pPart = pCount > 0 ? `, ${pCount}지문` : '';
         resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-success-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
-        resultBox.textContent = `연결 성공: "${data.sheetName || 'Sentences'}" 시트에서 ${data.sentences.length}문장을 확인했어요. "연결 및 불러오기"를 눌러 적용하세요.`;
+        resultBox.textContent = `연결 성공: "${data.sheetName || 'Sentences'}" 시트에서 ${data.sentences.length}문장${pPart}을 확인했어요. "연결 및 불러오기"를 눌러 적용하세요.`;
       } catch (err) {
         resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-danger-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
-        resultBox.textContent = `연결에 실패했어요 (${err.message}). Apps Script 배포 설정에서 "액세스 권한이 있는 사용자"가 "모든 사용자"로 되어 있는지 확인해 주세요.`;
+        resultBox.textContent = `연결에 실패했어요 (${err.message}). /exec 끝나는 웹 앱 URL인지와 Apps Script 배포의 "액세스 권한이 있는 사용자"가 "모든 사용자"인지 확인해 주세요.`;
       } finally {
         resultBox.classList.remove('hidden');
         testBtn.disabled = false;
@@ -2052,7 +3138,7 @@ function doPost(e) {
         const added = normalizeSentenceItem(data.sentence, SENTENCES.length);
         const nextAll = [...SENTENCES, added];
         lastLoadStatus = 'connected';
-        writeCache(nextAll);
+        writeCache(nextAll, undefined, PASSAGES);
         applySentences(nextAll);
         document.getElementById('form-add-sentence').reset();
         closeAddModal();
@@ -2064,6 +3150,84 @@ function doPost(e) {
         submitBtn.disabled = false;
         submitBtn.textContent = '시트에 저장하기';
       }
+    }
+
+    async function submitNewPassage(e) {
+      e.preventDefault();
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        closeAddPassageModal();
+        switchTab('connect');
+        showToast('먼저 Apps Script 연동 URL을 설정해 주세요.', '!');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-add-passage');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '저장하는 중...';
+
+      const payload = {
+        action: 'addPassage',
+        token: getApiToken(),
+        passage: {
+          title: document.getElementById('add-passage-title').value.trim(),
+          category: document.getElementById('add-passage-category').value.trim() || 'Reading',
+          categoryKo: document.getElementById('add-passage-category-ko').value.trim() || '독해',
+          en: document.getElementById('add-passage-en').value.trim(),
+          ko: document.getElementById('add-passage-ko').value.trim(),
+          keyVocab: parseKeyVocabInput(document.getElementById('add-passage-vocab').value),
+          question: document.getElementById('add-passage-question').value.trim(),
+          note: document.getElementById('add-passage-note').value.trim()
+        }
+      };
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || data.ok === false || !data.passage) {
+          throw new Error((data && data.error) || '지문 저장에 실패했어요.');
+        }
+
+        const added = normalizePassageItem(data.passage, PASSAGES.length);
+        const nextPassages = [...PASSAGES, added];
+        lastLoadStatus = 'connected';
+        currentPassageIndex = nextPassages.length - 1;
+        writeCache(SENTENCES, undefined, nextPassages);
+        applySentences(SENTENCES, nextPassages);
+        document.getElementById('form-add-passage').reset();
+        closeAddPassageModal();
+        switchTab('reading');
+        showToast('새 지문을 Passages 시트에 저장했어요.');
+      } catch (err) {
+        console.warn('POST addPassage failed:', err);
+        showToast(`지문 저장 실패: ${err.message}`, '!');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Passages 시트에 저장하기';
+      }
+    }
+
+    function openAddPassageModal() {
+      document.getElementById('modal-add-passage').classList.remove('hidden');
+      document.getElementById('add-passage-title').focus();
+    }
+
+    function closeAddPassageModal() {
+      document.getElementById('modal-add-passage').classList.add('hidden');
+    }
+
+    function toTsvCell(val) {
+      const str = String(val === undefined || val === null ? '' : val);
+      if (/[\t\r\n"]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
     }
 
     function openAddModal() {
@@ -2086,7 +3250,134 @@ function doPost(e) {
       document.getElementById('nav-typing').addEventListener('click', () => switchTab('typing'));
       document.getElementById('nav-speaking').addEventListener('click', () => switchTab('speaking'));
       document.getElementById('nav-list').addEventListener('click', () => switchTab('list'));
+      document.getElementById('nav-reading').addEventListener('click', () => switchTab('reading'));
       document.getElementById('nav-connect').addEventListener('click', () => switchTab('connect'));
+
+      // Reading Comprehension View events
+      document.getElementById('btn-reading-empty-connect').addEventListener('click', () => switchTab('connect'));
+      document.getElementById('btn-reading-empty-add').addEventListener('click', openAddPassageModal);
+      document.getElementById('btn-open-add-passage-modal').addEventListener('click', openAddPassageModal);
+
+      document.getElementById('reading-passage-select').addEventListener('change', (e) => {
+        currentPassageIndex = Number(e.target.value) || 0;
+        stopReadingPlayback();
+        closeVocabPopover();
+        renderReadingView();
+      });
+
+      document.getElementById('btn-reading-mode-en').addEventListener('click', () => {
+        readingMode = 'en';
+        stopReadingPlayback();
+        closeVocabPopover();
+        renderReadingView();
+      });
+      document.getElementById('btn-reading-mode-bilingual').addEventListener('click', () => {
+        readingMode = 'bilingual';
+        stopReadingPlayback();
+        closeVocabPopover();
+        renderReadingView();
+      });
+      document.getElementById('btn-reading-mode-cloze').addEventListener('click', () => {
+        readingMode = 'cloze';
+        stopReadingPlayback();
+        closeVocabPopover();
+        renderReadingView();
+      });
+
+      document.getElementById('btn-reading-play').addEventListener('click', () => {
+        if (isReadingPlaying) {
+          stopReadingPlayback();
+        } else {
+          speakReadingFrom(0);
+        }
+      });
+      document.getElementById('reading-repeat-select').addEventListener('change', (e) => {
+        readingRepeatCount = Number(e.target.value);
+      });
+      document.getElementById('reading-gap-select').addEventListener('change', (e) => {
+        readingGapSeconds = Number(e.target.value) || 0;
+      });
+      document.getElementById('btn-reading-toggle-ko').addEventListener('click', () => {
+        showReadingKo = !showReadingKo;
+        renderReadingView();
+      });
+
+      document.getElementById('btn-vocab-popover-audio').addEventListener('click', () => {
+        if (activeVocabPopover && activeVocabPopover.en) {
+          speakText(activeVocabPopover.en);
+        }
+      });
+      document.getElementById('btn-vocab-popover-close').addEventListener('click', closeVocabPopover);
+
+      document.getElementById('reading-body').addEventListener('click', (e) => {
+        const vocabEl = e.target.closest('.vocab-mark');
+        if (vocabEl) {
+          e.stopPropagation();
+          const en = vocabEl.getAttribute('data-vocab-en') || '';
+          const ko = vocabEl.getAttribute('data-vocab-ko') || '';
+          openVocabPopover(en, ko);
+          return;
+        }
+        if (e.target.closest('.cloze-input')) return;
+        const sentEl = e.target.closest('.reading-sentence');
+        if (sentEl) {
+          const idx = Number(sentEl.getAttribute('data-reading-sent-idx'));
+          if (!isNaN(idx)) speakReadingFrom(idx);
+        }
+      });
+
+      document.getElementById('reading-body').addEventListener('focusin', (e) => {
+        const inp = e.target.closest('.cloze-input');
+        if (inp) {
+          const idx = Number(inp.getAttribute('data-blank-idx'));
+          if (!isNaN(idx)) clozeFocusedIndex = idx;
+        }
+      });
+
+      document.getElementById('reading-cloze-bank').addEventListener('click', (e) => {
+        const chip = e.target.closest('.cloze-bank-chip');
+        if (!chip) return;
+        const answer = chip.getAttribute('data-chip-answer') || '';
+        const inputs = [...document.querySelectorAll('#reading-body .cloze-input')];
+        if (inputs.length === 0) return;
+
+        let targetInput = inputs[clozeFocusedIndex];
+        if (!targetInput || targetInput.value.trim()) {
+          targetInput = inputs.find(el => !el.value.trim()) || inputs[clozeFocusedIndex] || inputs[0];
+        }
+        targetInput.value = answer;
+        targetInput.classList.remove('is-correct', 'is-wrong');
+        chip.classList.add('opacity-40');
+
+        const nextEmpty = inputs.find(el => !el.value.trim());
+        if (nextEmpty) {
+          clozeFocusedIndex = Number(nextEmpty.getAttribute('data-blank-idx')) || 0;
+          nextEmpty.focus();
+        }
+      });
+
+      document.getElementById('btn-cloze-check').addEventListener('click', gradeClozeQuiz);
+      document.getElementById('btn-cloze-reveal').addEventListener('click', revealClozeQuiz);
+      document.getElementById('btn-cloze-reset').addEventListener('click', resetClozeQuiz);
+
+      document.getElementById('reading-vocab-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.reading-vocab-chip');
+        if (!chip) return;
+        const en = chip.getAttribute('data-vocab-en') || '';
+        const ko = chip.getAttribute('data-vocab-ko') || '';
+        openVocabPopover(en, ko);
+        speakText(en);
+      });
+
+      document.getElementById('btn-reading-question-audio').addEventListener('click', () => {
+        const p = PASSAGES[currentPassageIndex];
+        if (p && p.question) speakText(p.question);
+      });
+
+      document.getElementById('reading-question-answer').addEventListener('input', (e) => {
+        const p = PASSAGES[currentPassageIndex];
+        if (p) savePassageNote(p.id, e.target.value);
+      });
 
       // Category filters
       document.getElementById('category-filter-bar').addEventListener('click', (e) => {
@@ -2348,32 +3639,114 @@ function doPost(e) {
       });
 
       document.getElementById('btn-connect-reset').addEventListener('click', () => {
+        stopReadingPlayback();
+        closeVocabPopover();
         localStorage.removeItem(STORAGE_KEYS.apiUrl);
         localStorage.removeItem(STORAGE_KEYS.apiToken);
+        localStorage.removeItem(STORAGE_KEYS.cache);
+        SENTENCES = [];
+        PASSAGES = [];
+        activeList = [];
+        currentIndex = 0;
+        currentPassageIndex = 0;
+        lastLoadStatus = 'setup';
+        lastLoadError = '';
         document.getElementById('connect-test-result').classList.add('hidden');
+        renderCategoryChips();
+        rebuildActiveList();
+        updateUI();
         syncConnectView();
-        showToast('연동 설정을 기본값으로 되돌렸어요.');
+        showToast('연동 URL과 저장된 설정을 초기화했어요.');
       });
 
       document.getElementById('btn-connect-save').addEventListener('click', async () => {
-        const url = document.getElementById('connect-api-url').value.trim();
+        const urlInput = document.getElementById('connect-api-url');
+        const url = urlInput.value.trim();
         const token = document.getElementById('connect-api-token').value.trim();
-        if (url) localStorage.setItem(STORAGE_KEYS.apiUrl, url);
-        else localStorage.removeItem(STORAGE_KEYS.apiUrl);
+        const resultBox = document.getElementById('connect-test-result');
 
+        if (!url) {
+          resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-warning-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
+          resultBox.textContent = '먼저 Apps Script 웹 앱 URL을 입력해 주세요.';
+          resultBox.classList.remove('hidden');
+          urlInput.focus();
+          showToast('Apps Script 웹 앱 URL을 먼저 입력해 주세요.', '!');
+          return;
+        }
+
+        if (url.includes('/dev') && !url.includes('/exec')) {
+          resultBox.className = 'p-4 rounded-[16px] bg-[var(--accent-warning-weak)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-primary)]';
+          resultBox.textContent = '테스트 주소(/dev) 대신 "배포 → 새 배포"로 발급된 웹 앱 URL(/exec)을 입력해 주세요.';
+          resultBox.classList.remove('hidden');
+          urlInput.focus();
+          showToast('/exec로 끝나는 웹 앱 URL을 입력해 주세요.', '!');
+          return;
+        }
+
+        stopReadingPlayback();
+        localStorage.setItem(STORAGE_KEYS.apiUrl, url);
         if (token) localStorage.setItem(STORAGE_KEYS.apiToken, token);
         else localStorage.removeItem(STORAGE_KEYS.apiToken);
 
         localStorage.removeItem(STORAGE_KEYS.cache);
         SENTENCES = [];
+        PASSAGES = [];
         activeList = [];
         currentIndex = 0;
+        currentPassageIndex = 0;
         currentTab = 'flashcard';
         await loadSentences({ force: true });
       });
 
       document.getElementById('btn-copy-headers').addEventListener('click', () => {
         copyText('id\tcategory\tcategoryKo\tko\ten\tkeyVocab\tnote\tactive', '시트 헤더를 복사했어요. A1 셀에 붙여넣어 주세요.');
+      });
+
+      document.getElementById('btn-copy-sample-sheet').addEventListener('click', () => {
+        const sampleRows = [
+          'id\tcategory\tcategoryKo\tko\ten\tkeyVocab\tnote\tactive',
+          "1\tBusiness\t비즈니스 · 회의\t지금 제가 맡은 일이 너무 많습니다.\tI have too much on my plate right now.\ton one's plate : 해야 할 일이 많은\t업무 과부하 표현\tTRUE",
+          "2\tDaily\t일상 · 습관\t요즘 워라밸을 더 잘 맞추려고 노력하고 있어.\tI've been trying to build better work-life balance lately.\twork-life balance : 일과 삶의 균형\t현재완료진행형\tTRUE"
+        ].join('\n');
+        copyText(sampleRows, '헤더와 예시 2행을 복사했어요. A1 셀에 붙여넣어 주세요.');
+      });
+
+      document.getElementById('btn-copy-passages-sample').addEventListener('click', () => {
+        const headers = ['id', 'title', 'category', 'categoryKo', 'en', 'ko', 'keyVocab', 'question', 'note', 'active'];
+        const samplePassageRow = [
+          '1',
+          'AI and the Future of Work',
+          'Tech',
+          '기술 · AI 시사',
+          [
+            'Artificial intelligence is changing office, factory, and service jobs across many industries. It can write reports, analyze data, answer customers, and control machines. Recent advances in generative AI have made this debate more urgent. Some workers see a useful assistant. Others fear that software will take over tasks, reduce hiring, or replace entire roles. The question is not only how many jobs may disappear, but also how existing work will change.',
+            'Those who see opportunity say AI can handle routine work quickly. For example, doctors can use it to organize notes, while designers can test several early ideas. AI could free time for harder decisions. Workers who adapt may also create new services or move into new roles. Human judgment and communication may become more valuable when problems require context and trust.',
+            'Critics answer that these benefits will not be shared equally. A company may use AI to support employees, but it may also cut junior positions. If entry-level workers lose simple tasks, they may struggle to gain experience. Older or less-trained staff may find it hard to keep up with rapid changes. Would you welcome AI as an assistant if it might eventually replace part of your role?'
+          ].join('\n\n'),
+          [
+            '인공지능은 많은 산업 전반에 걸쳐 사무직·공장·서비스직의 모습을 바꾸고 있다. 보고서를 작성하고, 데이터를 분석하고, 고객을 응대하며, 기계를 제어할 수 있다. 최근 생성형 AI의 발전으로 이러한 논쟁은 더욱 시급해졌다. 일부 직장인들은 AI를 유용한 조수로 본다. 반면 다른 이들은 소프트웨어가 업무를 떠맡고, 채용을 줄이거나, 직무 전체를 대체할까 두려워한다. 문제는 얼마나 많은 일자리가 사라질지뿐 아니라, 기존의 업무 방식이 어떻게 바뀔지이기도 하다.',
+            '기회를 보는 사람들은 AI가 반복적인 업무를 빠르게 처리할 수 있다고 말한다. 예를 들어 의사는 진료 기록을 정리하는 데 AI를 활용할 수 있고, 디자이너는 여러 초기 아이디어를 시험해 볼 수 있다. AI는 더 어려운 의사 결정을 위한 시간을 확보해 줄 수 있다. 변화에 적응하는 직장인들은 새로운 서비스를 만들거나 새로운 역할로 이동할 수도 있다. 문제가 맥락과 신뢰를 요구할 때, 인간의 판단력과 소통 능력은 더욱 가치 있어질 수 있다.',
+            '비판론자들은 이러한 혜택이 공평하게 돌아가지 않을 것이라고 반박한다. 기업이 직원을 지원하기 위해 AI를 사용할 수도 있지만, 신입·주니어 직군을 줄일 수도 있다. 초급 인력이 단순 업무를 잃게 되면 경험을 쌓는 데 어려움을 겪을 수 있다. 연령이 높거나 교육 기회가 부족한 직원들은 빠른 변화를 따라가기 어려워할 수 있다. 결국 자신의 역할 일부를 대체할 수도 있는 AI를 조수로 환영하겠는가?'
+          ].join('\n\n'),
+          [
+            'take over : (업무·역할을) 떠맡다, 인계받다',
+            'routine : 일상적인, 반복적인',
+            'adapt : 적응하다',
+            'judgment : 판단, 판단력',
+            'keep up with : ~을 따라잡다, 뒤처지지 않다',
+            'entry-level : 신입의, 초급의',
+            'free time for ~ : ~을 위한 시간을 확보하다',
+            'struggle to + 동사 : ~하는 데 어려움을 겪다'
+          ].join('\n'),
+          'Would you welcome AI as an assistant if it might eventually replace part of your role?',
+          '도입(현황과 논쟁) → 기회론 → 비판론과 질문으로 이어지는 3문단 논설문',
+          'TRUE'
+        ];
+        const tsv = [
+          headers.map(toTsvCell).join('\t'),
+          samplePassageRow.map(toTsvCell).join('\t')
+        ].join('\n');
+        copyText(tsv, 'Passages 탭 헤더와 AI 지문 예시를 복사했어요. Passages 시트 A1 셀에 붙여넣어 주세요.');
       });
 
       document.getElementById('btn-copy-gas').addEventListener('click', () => {
@@ -2385,6 +3758,10 @@ function doPost(e) {
       document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
       document.getElementById('btn-cancel-add').addEventListener('click', closeAddModal);
       document.getElementById('form-add-sentence').addEventListener('submit', submitNewSentence);
+
+      document.getElementById('btn-close-add-passage').addEventListener('click', closeAddPassageModal);
+      document.getElementById('btn-cancel-add-passage').addEventListener('click', closeAddPassageModal);
+      document.getElementById('form-add-passage').addEventListener('submit', submitNewPassage);
 
       // Autofill categoryKo when picking an existing category key
       document.getElementById('add-category').addEventListener('input', (e) => {
@@ -2399,9 +3776,14 @@ function doPost(e) {
       addModal.addEventListener('click', (e) => {
         if (e.target === addModal) closeAddModal();
       });
+      const addPassageModal = document.getElementById('modal-add-passage');
+      addPassageModal.addEventListener('click', (e) => {
+        if (e.target === addPassageModal) closeAddPassageModal();
+      });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeAddModal();
+          closeAddPassageModal();
         }
       });
 
